@@ -1,0 +1,96 @@
+
+    <!-- ==================== ملف الأسرة ==================== -->
+    <div id="family-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="ملف الأسرة" onclick="if(event.target===this) closeFamily()">
+      <div class="bottom-sheet tall" id="family-sheet"></div>
+    </div>
+
+    <!-- ==================== تفاصيل المنتج ==================== -->
+    <div id="product-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج" onclick="if(event.target===this) closeProduct()">
+      <div class="bottom-sheet" id="product-sheet"></div>
+    </div>
+
+    <!-- ==================== السلة ==================== -->
+    <div id="cart-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="سلة الطلبات" onclick="if(event.target===this) closeCartModal()">
+      <div class="bottom-sheet" id="cart-sheet" style="max-height:90dvh;">
+        <div class="row between">
+          <h3 class="h2">سلة الطلبات</h3>
+          <button onclick="closeCartModal()" class="x-btn" aria-label="إغلاق السلة">✕</button>
+        </div>
+        <div id="cart-body" class="col" style="overflow-y:auto; min-height:0;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== نجاح الطلب ==================== -->
+    <div id="order-done-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="تم إرسال الطلب" onclick="if(event.target===this) closeOrderDone()">
+      <div class="bottom-sheet" id="order-done-sheet"></div>
+    </div>
+
+    <!-- ==================== إضافة / تعديل منتج ==================== -->
+    <div id="product-edit-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="منتج" onclick="if(event.target===this) closeProductEdit()">
+      <form id="product-edit-form" onsubmit="submitProductForm(event)" class="bottom-sheet" novalidate>
+        <div class="row between">
+          <div>
+            <h3 id="pe-title" class="h2">إضافة منتج لمتجرك</h3>
+            <span id="modal-tier-quota-hint" style="font-size:10px; color:var(--emerald-text2); font-weight:800;"></span>
+          </div>
+          <button type="button" onclick="closeProductEdit()" class="x-btn" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="field-group"><label class="field-label" for="pe-name">اسم المنتج <span class="req">*</span></label>
+          <input id="pe-name" type="text" maxlength="60" placeholder="مثال: ورق عنب بدبس الرمان" class="dark-input"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field-group"><label class="field-label" for="pe-price">السعر (ر.س) <span class="req">*</span></label>
+            <input id="pe-price" type="number" inputmode="decimal" min="1" max="9999" step="0.5" placeholder="30" class="dark-input"></div>
+          <div class="field-group"><label class="field-label" for="pe-avail">التوفر</label>
+            <select id="pe-avail" class="dark-input"><option value="1">متوفر</option><option value="0">غير متوفر حالياً</option></select></div>
+        </div>
+        <div class="field-group"><label class="field-label" for="pe-desc">وصف قصير</label>
+          <textarea id="pe-desc" maxlength="160" placeholder="المكونات، الحجم، مدة التجهيز…" class="dark-input"></textarea></div>
+        <label class="upload-box" for="pe-file">
+          <img id="pe-preview" alt="معاينة صورة المنتج" hidden>
+          <div class="grow"><div id="pe-img-label" class="small bold">📷 إرفاق صورة للمنتج (اختياري)</div><div class="tiny muted" style="margin-top:2px;">تُضغط الصورة تلقائياً لتوفير المساحة</div></div>
+          <button type="button" id="pe-img-remove" class="btn btn-ghost sm" hidden onclick="event.preventDefault(); removeProductImage()">إزالة</button>
+          <input id="pe-file" type="file" accept="image/*" onchange="handleProductImage(event)" style="display:none;">
+        </label>
+        <button type="submit" id="pe-submit" class="btn btn-emerald block" style="padding:11px;">حفظ ونشر المنتج في متجري</button>
+      </form>
+    </div>
+
+    <!-- ==================== تعديل بيانات المتجر ==================== -->
+    <div id="store-edit-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="تعديل المتجر" onclick="if(event.target===this) closeStoreEdit()">
+      <form onsubmit="submitStoreEdit(event)" class="bottom-sheet" id="store-edit-sheet" novalidate></form>
+    </div>
+
+    <!-- ==================== التصفية ==================== -->
+    <div id="auth-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="تسجيل حساب" onclick="if(event.target===this) closeAuthSheet()">
+      <div class="bottom-sheet" style="padding:14px 16px 18px;"><div class="col" id="auth-sheet-inner" style="gap:10px;"></div></div>
+    </div>
+    <div id="ios-install-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="طريقة تثبيت التطبيق" onclick="if(event.target===this) closeIosInstallSheet()">
+      <div class="bottom-sheet" style="padding:14px 16px 18px;"><div class="col" id="ios-install-inner" style="gap:12px;"></div></div>
+    </div>
+    <div id="filters-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="تصفية النتائج" onclick="if(event.target===this) closeFilters()">
+      <div class="bottom-sheet filters-sheet" id="filters-sheet"></div>
+    </div>
+
+    <!-- ==================== المحادثة ==================== -->
+    <div id="chat-modal" class="chat-screen" role="dialog" aria-modal="true" aria-label="المحادثة">
+      <div id="chat-inner" class="chat-inner"></div>
+    </div>
+
+    <!-- ==================== نافذة تأكيد ==================== -->
+    <div id="confirm-modal" class="drawer-backdrop" role="alertdialog" aria-modal="true" aria-label="تأكيد" onclick="if(event.target===this) resolveConfirm(false)">
+      <div class="bottom-sheet">
+        <h3 id="confirm-title" class="h2">تأكيد</h3>
+        <p id="confirm-msg" class="small muted" style="line-height:1.6;"></p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-ghost" onclick="resolveConfirm(false)">إلغاء</button>
+          <button id="confirm-ok" class="btn btn-danger" onclick="resolveConfirm(true)">تأكيد</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- إشعار منبثق -->
+    <div id="toast-box" class="toast-banner" role="status" aria-live="polite">
+      <span class="toast-dot" style="width:8px; height:8px; border-radius:50%; background:#10B981; flex-shrink:0;"></span>
+      <span id="toast-message">تم بنجاح</span>
+    </div>
+  </div>

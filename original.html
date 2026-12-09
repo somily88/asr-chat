@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>أسر شات | المنصة التفاعلية للأسر المنتجة</title>
+
+  <style>
+    /* ==================== 1. متغيرات الهوية الليلية العصرية (Neon Snap Dark) ==================== */
+    :root {
+      --bg-dark: #0D0F14;
+      --bg-glass: rgba(23, 26, 33, 0.88);
+      --bg-card: #171A21;
+      --snap-yellow: #FFFC00;
+      --snap-emerald: #10B981;
+      --text-main: #FFFFFF;
+      --text-muted: #94A3B8;
+      --border-glass: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #0D0F14;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* الحاوية الرئيسية المتمركزة بارتفاع الشاشة الفعلي 100% دون أي تجاوز سفلي */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      margin: 0 auto;
+      background: var(--bg-dark);
+      border-inline: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.9);
+    }
+
+    /* ==================== 2. الشريط العلوي وقصص الأسر (flex-shrink: 0) ==================== */
+    .top-header {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 40;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+      background: linear-gradient(180deg, rgba(13, 15, 20, 0.98) 0%, rgba(13, 15, 20, 0.92) 88%, rgba(13, 15, 20, 0) 100%);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--snap-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pill-toggle-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-glass);
+      color: var(--snap-yellow);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* شريط القصص الأفقي */
+    .stories-rail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .stories-rail::-webkit-scrollbar { display: none; }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 52px;
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s;
+    }
+    .story-item:active .story-ring { transform: scale(0.92); }
+
+    .ring-yellow {
+      background: var(--snap-yellow);
+      box-shadow: 0 0 11px rgba(255, 252, 0, 0.48);
+    }
+    .ring-emerald {
+      background: var(--snap-emerald);
+      box-shadow: 0 0 11px rgba(16, 185, 129, 0.48);
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--bg-dark);
+      background: #1e2433;
+    }
+
+    .story-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #E2E8F0;
+      max-width: 56px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* صف البحث والسلة */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .search-box {
+      flex: 1;
+      height: 31px;
+      background: rgba(23, 26, 33, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 999px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 11px;
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+
+    .icon-circle-btn {
+      position: relative;
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      background: rgba(23, 26, 33, 0.94);
+      border: 1px solid var(--border-glass);
+      color: var(--snap-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-circle-btn:active { transform: scale(0.92); }
+
+    .badge-pill {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--snap-yellow);
+      color: #000;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* شريط الفلاتر ونطاق المسافة */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-top: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters-bar::-webkit-scrollbar { display: none; }
+
+    .chip-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(23, 26, 33, 0.9);
+      border: 1px solid var(--border-glass);
+      color: #CBD5E1;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: var(--snap-emerald);
+      color: #05130D;
+      border-color: var(--snap-emerald);
+    }
+
+    .radius-chip {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(23, 26, 33, 0.9);
+      border: 1px solid var(--border-glass);
+      color: var(--snap-yellow);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .radius-chip.active {
+      background: var(--snap-yellow);
+      color: #000;
+      border-color: var(--snap-yellow);
+    }
+
+    /* ==================== 3. منطقة الخريطة التفاعلية (flex: 1; min-height: 0) ==================== */
+    .map-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #0D0F14;
+      touch-action: none;
+      cursor: grab;
+    }
+    .map-viewport:active { cursor: grabbing; }
+
+    #city-map-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #map-pins-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 15;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .map-pin:hover, .map-pin:active {
+      transform: translate(-50%, -104%) scale(1.08);
+      z-index: 25;
+    }
+
+    .pin-label {
+      background: rgba(13, 15, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .pin-head {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #0D0F14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #090C10;
+    }
+    .pin-head.yellow {
+      background: var(--snap-yellow);
+      box-shadow: 0 0 18px rgba(255, 252, 0, 0.85);
+    }
+    .pin-head.emerald {
+      background: var(--snap-emerald);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.85);
+    }
+    .pin-head.gold {
+      background: linear-gradient(135deg, #FDE047, #F59E0B);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.95);
+    }
+    .pin-head.premium-glow {
+      background: linear-gradient(135deg, #FFFC00, #10B981);
+      box-shadow: 0 0 20px rgba(255, 252, 0, 0.72), 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    .pin-tip {
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      margin-top: -5px;
+    }
+    .pin-tip.yellow { background: var(--snap-yellow); }
+    .pin-tip.emerald { background: var(--snap-emerald); }
+    .pin-tip.gold { background: #F59E0B; }
+    .pin-tip.premium-glow { background: var(--snap-yellow); }
+
+    /* أزرار التحكم بالزوم (+/-) */
+    .zoom-controls {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      z-index: 22;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+    .zoom-btn:active { transform: scale(0.92); }
+
+    /* ==================== 4. البطاقات الزجاجية العائمة فوق الشريط السفلي مباشرة ==================== */
+    #floating-cards-layer {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .glass-card {
+      pointer-events: auto;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 6px 9px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
+      animation: popIn 0.22s ease-out;
+    }
+    .glass-card.tier-bronze-card {
+      border-color: rgba(250, 204, 21, 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9), 0 0 18px rgba(250, 204, 21, 0.22);
+    }
+    .glass-card.tier-premium-card {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.88), 0 0 14px rgba(16, 185, 129, 0.16);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot.yellow {
+      background: var(--snap-yellow);
+      box-shadow: 0 0 8px var(--snap-yellow);
+    }
+    .status-dot.emerald {
+      background: var(--snap-emerald);
+      box-shadow: 0 0 8px var(--snap-emerald);
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .card-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .close-mini-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #94A3B8;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34D399;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .plan-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .plan-tag-badge.bronze {
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #FDE047;
+    }
+    .plan-tag-badge.premium {
+      background: rgba(255, 252, 0, 0.14);
+      border: 1px solid rgba(255, 252, 0, 0.45);
+      color: #FFFC00;
+    }
+    .plan-tag-badge.free {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #CBD5E1;
+    }
+    .pinned-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 252, 0, 0.15);
+      border: 1px solid rgba(255, 252, 0, 0.4);
+      color: #FFFC00;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .stat-tile {
+      background: #0D0F14;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 8px 9px;
+    }
+    .stat-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFC00;
+    }
+    .stat-lbl {
+      font-size: 9.5px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+    .coupon-chip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #0D0F14;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+      padding: 7px 9px;
+    }
+
+    .stars-row {
+      color: var(--snap-yellow);
+      font-size: 10px;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+
+    .follow-btn {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .follow-btn.following {
+      background: var(--snap-emerald);
+      color: #05140E;
+    }
+
+    .mini-thumbs-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mini-thumb {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+    .mini-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mini-thumb-price {
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      background: rgba(0, 0, 0, 0.8);
+      color: var(--snap-yellow);
+      font-size: 7.5px;
+      font-weight: 800;
+      text-align: center;
+      padding: 1px 0;
+    }
+
+    /* بطاقة مأكولات البيت (3 أطباق + زر طلب الآن) */
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+
+    .dish-item {
+      text-align: center;
+      cursor: pointer;
+    }
+    .dish-item img {
+      width: 100%;
+      height: 32px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .dish-price {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #E2E8F0;
+      margin-top: 1px;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .order-now-btn {
+      flex: 1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.75);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .order-now-btn:active { transform: scale(0.95); }
+
+    .story-jump-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ==================== 5. شريط التنقل السفلي الدائم (flex-shrink: 0; height: 72px) ==================== */
+    .bottom-nav {
+      flex-shrink: 0;
+      height: 72px;
+      z-index: 50;
+      padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: rgba(18, 21, 28, 0.96);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      position: relative;
+    }
+
+    .nav-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      height: 100%;
+    }
+    .nav-tab.active { color: var(--snap-yellow); }
+
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: 22%;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--snap-emerald);
+      color: #03150E;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* زر الكاميرا المركزي البارز بحلقة مزدوجة صفراء/زمردية */
+    .camera-trigger-wrap {
+      position: relative;
+      top: -12px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: conic-gradient(from 180deg, var(--snap-yellow) 0deg 180deg, var(--snap-emerald) 180deg 360deg);
+      padding: 3px;
+      box-shadow: 0 0 22px rgba(255, 252, 0, 0.45), 0 0 22px rgba(16, 185, 129, 0.45);
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      z-index: 55;
+      transition: transform 0.15s;
+    }
+    .camera-trigger-wrap:active { transform: scale(0.92); }
+
+    .camera-trigger-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #12151C;
+      color: var(--snap-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== 6. الشاشات الثانوية (الرئيسية، الإشعارات، حسابي) ==================== */
+    .sub-screen {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 12px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sub-screen.active { display: flex; }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .auth-switch-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0D0F14;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .auth-tab-btn {
+      padding: 8px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background: var(--snap-yellow);
+      color: #000;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #CBD5E1;
+    }
+
+    .dark-input {
+      width: 100%;
+      background: #0D0F14;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 12px;
+      outline: none;
+    }
+    .dark-input:focus { border-color: var(--snap-emerald); }
+
+    .pdf-drop-box {
+      border: 1.5px dashed rgba(255, 252, 0, 0.45);
+      background: rgba(255, 252, 0, 0.05);
+      border-radius: 13px;
+      padding: 11px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .pdf-drop-box.attached {
+      border-color: var(--snap-emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .tier-card {
+      background: #0D0F14;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+    .tier-card.active-tier {
+      border-color: var(--snap-emerald);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.18);
+    }
+    .tier-card.bronze-tier.active-tier {
+      border-color: var(--snap-yellow);
+      box-shadow: 0 0 16px rgba(255, 252, 0, 0.18);
+    }
+
+    .tier-popular-tag {
+      position: absolute;
+      top: -8px;
+      left: 12px;
+      background: var(--snap-yellow);
+      color: #000;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tier-features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #CBD5E1;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: #0D0F14;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--snap-emerald), var(--snap-yellow));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .btn-primary-yellow {
+      background: var(--snap-yellow);
+      color: #000;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary-emerald {
+      background: var(--snap-emerald);
+      color: #04130D;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ==================== 7. النوافذ المنبثقة (الكاميرا، القصص، السلة) ==================== */
+    .fullscreen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 100dvh;
+      margin: 0 auto;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .fullscreen-modal.open { display: flex; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 100dvh;
+      margin: 0 auto;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .bottom-sheet {
+      width: 100%;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-glass);
+      border-radius: 22px 22px 0 0;
+      padding: 15px 15px calc(20px + env(safe-area-inset-bottom, 0px));
+      max-height: 82dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .progress-row {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      gap: 5px;
+      padding: 12px 12px 6px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      transition: width 0.06s linear;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--bg-card);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 8px 15px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .toast-banner.show { display: flex; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ==================== 1. الشريط العلوي وقصص الأسر ==================== -->
+    <header class="top-header">
+      <div class="brand-bar">
+        <div class="brand-logo">
+          <span class="brand-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span>أسر شات</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="toggle-cards-btn" onclick="toggleFloatingCards()" class="pill-toggle-btn">إخفاء البطاقات</button>
+          <span style="font-size: 11.5px; font-weight: 800; color: #E2E8F0;">قصص الأسر</span>
+        </div>
+      </div>
+
+      <!-- شريط قصص الأسر الدائرية -->
+      <div id="stories-rail" class="stories-rail"></div>
+
+      <!-- البحث + السلة + التمركز -->
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="text" oninput="handleSearch(this.value)" placeholder="بحث عن منتج أو أسرة..." />
+        </div>
+
+        <button onclick="openCartModal()" class="icon-circle-btn" title="السلة">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="top-cart-badge" class="badge-pill" style="display: none;">0</span>
+        </button>
+
+        <button onclick="resetMapCamera()" class="icon-circle-btn" title="توسيط موقعي">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <!-- الفلاتر ونطاق المسافة -->
+      <div id="map-filters-row" class="filters-bar">
+        <div class="chip-group">
+          <button class="filter-chip active" data-cat="all" onclick="setCategoryFilter('all')">الكل</button>
+          <button class="filter-chip" data-cat="food" onclick="setCategoryFilter('food')">أكلات بيتية</button>
+          <button class="filter-chip" data-cat="crafts" onclick="setCategoryFilter('crafts')">حِرف وتطريز</button>
+          <button class="filter-chip" data-cat="sweets" onclick="setCategoryFilter('sweets')">حلويات وقهوة</button>
+        </div>
+
+        <div class="chip-group">
+          <button class="radius-chip" data-km="2" onclick="setSearchRadius(2)">2 كم</button>
+          <button class="radius-chip active" data-km="5" onclick="setSearchRadius(5)">5 كم</button>
+          <button class="radius-chip" data-km="10" onclick="setSearchRadius(10)">10 كم</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. منطقة الخريطة التفاعلية والبطاقات العائمة ==================== -->
+    <main id="view-map" class="map-viewport">
+      <canvas id="city-map-canvas"></canvas>
+
+      <!-- دبابيس الأسر التفاعلية -->
+      <div id="map-pins-overlay"></div>
+
+      <!-- أزرار التحكم بالتكبير والتصغير -->
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoomMapBy(0.22)" title="تكبير">+</button>
+        <button class="zoom-btn" onclick="zoomMapBy(-0.22)" title="تصغير">−</button>
+      </div>
+
+      <!-- البطاقتان الزجاجيتان العائمتان فوق الشريط السفلي مباشرة -->
+      <div id="floating-cards-layer"></div>
+    </main>
+
+    <!-- ==================== 3. شاشة الرئيسية ==================== -->
+    <section id="view-home" class="sub-screen">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 style="font-size:15px; font-weight:900;">الأسر المنتجة القريبة</h2>
+          <p style="font-size:11px; color:#94A3B8;">تصفح واطلب مباشرة من الأسر الموثقة في حيك</p>
+        </div>
+        <span style="background:rgba(16,185,129,0.16); color:#10B981; font-size:10px; font-weight:800; padding:4px 10px; border-radius:999px;">مباشر الآن</span>
+      </div>
+      <div id="home-families-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </section>
+
+    <!-- ==================== 4. شاشة الإشعارات والسلة ==================== -->
+    <section id="view-notifications" class="sub-screen">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:15px; font-weight:900;">الإشعارات والطلبات</h2>
+        <button onclick="openCartModal()" class="btn-primary-emerald" style="padding:6px 12px; font-size:11px;">فتح السلة (<span id="notif-cart-count">0</span>)</button>
+      </div>
+      <div id="notifications-feed-list" style="display:flex; flex-direction:column; gap:9px;"></div>
+    </section>
+
+    <!-- ==================== 5. شاشة حسابي (بوابة التسجيل بوثيقة PDF للزائر / لوحة الأسرة الموثقة) ==================== -->
+    <section id="view-profile" class="sub-screen">
+      <div id="profile-dynamic-container" style="display:flex; flex-direction:column; gap:11px;"></div>
+    </section>
+
+    <!-- ==================== 6. شريط التنقل السفلي الدائم (5 عناصر RTL) ==================== -->
+    <nav class="bottom-nav">
+      <button class="nav-tab" data-tab="home" onclick="switchTab('home')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>الرئيسية</span>
+      </button>
+
+      <button class="nav-tab active" data-tab="map" onclick="switchTab('map')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+        <span>الخريطة</span>
+      </button>
+
+      <!-- زر الكاميرا المركزي البارز بحلقة مزدوجة صفراء/زمردية -->
+      <button class="camera-trigger-wrap" onclick="openLiveCamera()" title="فتح الكاميرا لنشر حالة">
+        <div class="camera-trigger-inner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </div>
+      </button>
+
+      <button class="nav-tab" data-tab="notifications" onclick="switchTab('notifications')">
+        <span id="bottom-nav-badge" class="nav-badge">2</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span>الإشعارات</span>
+      </button>
+
+      <button class="nav-tab" data-tab="profile" onclick="switchTab('profile')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>حسابي</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 7. مشغل القصص بملء الشاشة ==================== -->
+    <div id="stories-viewer" class="fullscreen-modal">
+      <div id="story-progress-bars" class="progress-row"></div>
+
+      <div id="story-header" style="position:relative; z-index:30; padding:6px 14px; display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img id="story-avatar" src="" alt="" style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid #FFFC00;">
+          <div>
+            <div id="story-family-name" style="font-size:13px; font-weight:900;"></div>
+            <div id="story-meta" style="font-size:11px; color:rgba(255,255,255,0.8);"></div>
+          </div>
+        </div>
+        <button onclick="closeStoryViewer()" style="width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,0.55); border:none; color:#fff; font-size:16px; cursor:pointer;">✕</button>
+      </div>
+
+      <div id="story-touch-area" style="position:absolute; inset:0; z-index:20; cursor:pointer;"></div>
+
+      <div style="position:absolute; inset:0; z-index:10; background:#000;">
+        <img id="story-media" src="" alt="" style="width:100%; height:100%; object-fit:cover;">
+        <div style="position:absolute; inset-inline:0; top:0; height:110px; background:linear-gradient(180deg, rgba(0,0,0,0.8), transparent);"></div>
+        <div style="position:absolute; inset-inline:0; bottom:0; height:190px; background:linear-gradient(0deg, rgba(0,0,0,0.95), transparent);"></div>
+      </div>
+
+      <div id="story-footer" style="position:relative; z-index:30; padding:16px; display:flex; flex-direction:column; gap:10px;">
+        <p id="story-caption" style="font-size:13px; font-weight:700; line-height:1.5;"></p>
+        <div style="display:flex; gap:8px;">
+          <button id="story-order-btn" class="btn-primary-emerald" style="flex:1; border-radius:999px; padding:12px;">اطلب الآن</button>
+          <button id="story-follow-btn" style="padding:12px 16px; border-radius:999px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,252,0,0.4); color:#FFFC00; font-size:12px; font-weight:800; cursor:pointer;">متابعة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. الكاميرا الحقيقية المباشرة ==================== -->
+    <div id="live-camera-modal" class="fullscreen-modal">
+      <div style="position:relative; z-index:25; padding:14px; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(180deg, rgba(0,0,0,0.8), transparent);">
+        <button onclick="closeLiveCamera()" style="width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,0.55); border:none; color:#fff; font-size:16px; cursor:pointer;">✕</button>
+        <span style="padding:5px 12px; border-radius:999px; background:rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.15); font-size:11px; font-weight:800; color:#FFFC00;">كاميرا أسر شات المباشرة</span>
+        <button onclick="flipCamera()" style="width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,0.55); border:none; color:#fff; font-size:15px; cursor:pointer;">⇄</button>
+      </div>
+
+      <div style="position:absolute; inset:0; z-index:10; background:#090B0F; display:flex; align-items:center; justify-content:center;">
+        <video id="camera-video" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+        <canvas id="camera-canvas" style="display:none; width:100%; height:100%; object-fit:cover;"></canvas>
+        <img id="camera-preview-img" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+
+        <div id="camera-fallback-box" style="display:none; padding:24px; text-align:center; max-width:290px; z-index:20;">
+          <div style="font-size:36px; margin-bottom:10px;">📸</div>
+          <h3 style="font-size:15px; font-weight:900; margin-bottom:6px;">اختر صورة لحالتك الجديدة</h3>
+          <p style="font-size:12px; color:#94A3B8; margin-bottom:14px; line-height:1.5;">يمكنك رفع صورة من الاستوديو أو استخدام لقطة جاهزة لنشرها فوراً في قصص الأسر.</p>
+          <label class="btn-primary-yellow" style="margin-bottom:8px; cursor:pointer;">
+            <span>اختيار صورة من الجهاز</span>
+            <input type="file" accept="image/*" onchange="handleCameraFallbackFile(event)" style="display:none;">
+          </label>
+          <button onclick="useDemoCameraShot()" style="width:100%; padding:10px; border-radius:12px; background:rgba(255,255,255,0.12); border:none; color:#fff; font-size:12px; font-weight:800; cursor:pointer;">استخدام لقطة تجريبية جاهزة</button>
+        </div>
+      </div>
+
+      <div id="camera-capture-controls" style="position:relative; z-index:25; padding:20px 24px 30px; background:linear-gradient(0deg, rgba(0,0,0,0.9), transparent); display:flex; align-items:center; justify-content:space-around;">
+        <label style="width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.16); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px;">
+          🖼
+          <input type="file" accept="image/*" onchange="handleCameraFallbackFile(event)" style="display:none;">
+        </label>
+
+        <button onclick="captureCameraPhoto()" class="camera-trigger-wrap" style="top:0; width:72px; height:72px;">
+          <div style="width:100%; height:100%; border-radius:50%; background:#fff; border:4px solid #000;"></div>
+        </button>
+
+        <button onclick="useDemoCameraShot()" style="width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.16); border:none; color:#FFFC00; font-size:16px; cursor:pointer;">✨</button>
+      </div>
+
+      <div id="camera-publish-controls" style="display:none; position:relative; z-index:25; padding:16px; background:rgba(0,0,0,0.92); flex-direction:column; gap:10px;">
+        <div style="display:flex; gap:8px;">
+          <input id="snap-caption-input" type="text" placeholder="اكتب وصف الطبق أو المنتج..." style="flex:1; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:10px 12px; color:#fff; font-size:12px; outline:none;">
+          <input id="snap-price-input" type="number" value="25" min="1" style="width:76px; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:10px; color:#FFFC00; font-weight:900; text-align:center; font-size:12px; outline:none;">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="retakeCameraPhoto()" style="padding:11px 14px; border-radius:12px; background:rgba(255,255,255,0.14); border:none; color:#fff; font-size:12px; font-weight:800; cursor:pointer;">إعادة</button>
+          <button onclick="publishCapturedStory()" class="btn-primary-emerald" style="flex:1;">نشر الحالة في قصص الأسر الآن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 9. سلة الطلبات ==================== -->
+    <div id="cart-modal" class="drawer-backdrop" onclick="if(event.target===this) closeCartModal()">
+      <div class="bottom-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="font-size:15px; font-weight:900;">سلة الطلبات السريعة</h3>
+          <button onclick="closeCartModal()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button>
+        </div>
+        <div id="cart-items-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:44dvh;"></div>
+        <div id="cart-footer" style="display:none; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="cart-coupon-input" type="text" placeholder="كود الخصم (مثال: OSAR15)" class="dark-input" style="padding:7px 10px; font-size:11px; text-transform:uppercase;">
+            <button type="button" onclick="applyCartCouponCode()" class="pill-toggle-btn" style="padding:8px 11px; font-size:11px; flex-shrink:0;">تطبيق</button>
+          </div>
+          <div id="cart-discount-summary" style="display:none; justify-content:space-between; font-size:11.5px; font-weight:800; color:#10B981;">
+            <span id="cart-discount-label">الخصم</span>
+            <span id="cart-discount-amount">-0 ر.س</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:900;">
+            <span>الإجمالي</span>
+            <span id="cart-total-price" style="color:#FFFC00;">0 ر.س</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button onclick="completeOrder('app')" class="btn-primary-emerald">تأكيد الطلب</button>
+            <button onclick="completeOrder('whatsapp')" style="background:#25D366; color:#000; font-weight:900; font-size:12px; border:none; border-radius:11px; cursor:pointer;">طلب عبر واتساب</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 10. إضافة منتج جديد ==================== -->
+    <div id="add-product-modal" class="drawer-backdrop" onclick="if(event.target===this) closeAddProductModal()">
+      <form onsubmit="submitNewProduct(event)" class="bottom-sheet">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3 style="font-size:15px; font-weight:900;">إضافة منتج لمتجرك</h3>
+            <span id="modal-tier-quota-hint" style="font-size:10px; color:#10B981; font-weight:800;"></span>
+          </div>
+          <button type="button" onclick="closeAddProductModal()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button>
+        </div>
+        <input id="new-prod-name" type="text" required placeholder="اسم المنتج (مثال: ورق عنب بدبس الرمان)" class="dark-input">
+        <input id="new-prod-price" type="number" required min="1" value="30" placeholder="السعر بالريال السعودي" class="dark-input">
+        <label class="pdf-drop-box" style="padding:9px; border-color:rgba(255,255,255,0.2);">
+          <span id="new-prod-img-label" style="font-size:11px; font-weight:800; color:#CBD5E1;">📷 إرفاق صورة للمنتج (اختياري)</span>
+          <input id="new-prod-image-file" type="file" accept="image/*" onchange="handleNewProductImage(event)" style="display:none;">
+        </label>
+        <button type="submit" class="btn-primary-emerald">حفظ ونشر المنتج في متجري</button>
+      </form>
+    </div>
+
+    <!-- إشعار منبثق -->
+    <div id="toast-box" class="toast-banner">
+      <span style="width:8px; height:8px; border-radius:50%; background:#10B981;"></span>
+      <span id="toast-message">تم بنجاح</span>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. بيانات الأسر المنتجة ====================
+    let familiesData = [
+      {
+        id: 'fam-warda',
+        name: 'أسرة الوردة البيضاء',
+        subtitle: 'منتجات يدوية وتطريز',
+        category: 'crafts',
+        verified: true,
+        distanceKm: 1.4,
+        ringColor: 'yellow',
+        rating: 4,
+        followed: false,
+        worldX: 115,
+        worldY: -105,
+        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80',
+        stories: [
+          {
+            id: 'st-1',
+            media: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?w=800&q=80',
+            caption: 'تطريز يدوي فاخر للوسائد والمفارش المنزلية ✨ متوفر للتسليم الفوري',
+            timeAgo: 'منذ 10 د',
+            productId: 'pw-1'
+          }
+        ],
+        products: [
+          { id: 'pw-1', name: 'وسادة مطرزة يدوياً', price: 45, image: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?w=300&q=80' },
+          { id: 'pw-2', name: 'مفرش طاولة تراثي', price: 65, image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=300&q=80' }
+        ]
+      },
+      {
+        id: 'fam-bait',
+        name: 'مأكولات البيت',
+        subtitle: 'وجبات منزلية طازجة',
+        category: 'food',
+        verified: true,
+        distanceKm: 1.8,
+        ringColor: 'emerald',
+        rating: 5,
+        followed: false,
+        worldX: 85,
+        worldY: 95,
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
+        stories: [
+          {
+            id: 'st-2',
+            media: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
+            caption: 'أطباق الغداء المنزلية الساخنة جاهزة الآن 🔥 اطلب وجبتك قبل نفاد الكمية',
+            timeAgo: 'منذ 20 د',
+            productId: 'pb-1'
+          }
+        ],
+        products: [
+          { id: 'pb-1', name: 'طاجن لحم بالخضار', price: 18, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&q=80' },
+          { id: 'pb-2', name: 'سلطة تبولة منزلية', price: 7, image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&q=80' },
+          { id: 'pb-3', name: 'كبسة دجاج محمر', price: 12, image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&q=80' }
+        ]
+      },
+      {
+        id: 'fam-jouri',
+        name: 'مطبخ الجوري',
+        subtitle: 'حلويات ومخبوزات',
+        category: 'sweets',
+        verified: true,
+        distanceKm: 3.2,
+        ringColor: 'yellow',
+        rating: 5,
+        followed: true,
+        worldX: -120,
+        worldY: -45,
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80',
+        stories: [
+          {
+            id: 'st-3',
+            media: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80',
+            caption: 'كيكة العسل الروسية الطازجة من الفرن 🍯',
+            timeAgo: 'الآن',
+            productId: 'pj-1'
+          }
+        ],
+        products: [
+          { id: 'pj-1', name: 'كيكة العسل الروسية', price: 25, image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&q=80' },
+          { id: 'pj-2', name: 'سينابون بالقرفة', price: 15, image: 'https://images.unsplash.com/photo-1509365465985-25d11c17e812?w=300&q=80' }
+        ]
+      },
+      {
+        id: 'fam-qahwa',
+        name: 'بنّ وهيل',
+        subtitle: 'قهوة ومعمول تمر',
+        category: 'sweets',
+        verified: true,
+        distanceKm: 4.5,
+        ringColor: 'emerald',
+        rating: 4,
+        followed: false,
+        worldX: -95,
+        worldY: 135,
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80',
+        stories: [
+          {
+            id: 'st-4',
+            media: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=800&q=80',
+            caption: 'قهوة سعودية محمصة بالهيل والزعفران ☕️',
+            timeAgo: 'منذ 45 د',
+            productId: 'pq-1'
+          }
+        ],
+        products: [
+          { id: 'pq-1', name: 'دلة قهوة + معمول تمر', price: 22, image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300&q=80' }
+        ]
+      },
+      {
+        id: 'fam-kabsa',
+        name: 'دار الكرم الشعبي',
+        subtitle: 'جريش وقرصان ومأكولات',
+        category: 'food',
+        verified: true,
+        distanceKm: 7.4,
+        ringColor: 'yellow',
+        rating: 5,
+        followed: false,
+        worldX: 210,
+        worldY: -220,
+        avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200&q=80',
+        stories: [
+          {
+            id: 'st-5',
+            media: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80',
+            caption: 'جريش أحمر بالسمن البري جاهز للتوصيل 🔥',
+            timeAgo: 'منذ ساعة',
+            productId: 'pk-1'
+          }
+        ],
+        products: [
+          { id: 'pk-1', name: 'حافظة جريش بالسمن البري', price: 35, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&q=80' }
+        ]
+      }
+    ];
+
+    // ==================== 2. نظام حساب الأسرة المنتجة وباقات الاشتراك ====================
+    const STORAGE_KEY_ACCOUNT = 'osar_chat_verified_family_v2';
+    const STORAGE_KEY_NOTIFS = 'osar_chat_live_notifications_v1';
+
+    const SUBSCRIPTION_TIERS = {
+      free: {
+        id: 'free',
+        name: 'الباقة المجانية',
+        price: 0,
+        priceLabel: '0 ر.س / مجانية',
+        maxProducts: 5,
+        maxPinned: 0,
+        priorityRank: 3,
+        badge: 'باقة البداية',
+        features: [
+          'إضافة حتى 5 منتجات في متجرك',
+          'الظهور على الخريطة التفاعلية للحي',
+          'نشر حالات يومية لمدة 24 ساعة',
+          'شارة أسرة موثقة ✓ واستقبال الطلبات عبر واتساب'
+        ]
+      },
+      premium: {
+        id: 'premium',
+        name: 'الباقة المميزة',
+        price: 49,
+        priceLabel: '49 ر.س / شهرياً',
+        maxProducts: 15,
+        maxPinned: 3,
+        priorityRank: 2,
+        badge: 'الأكثر طلباً',
+        features: [
+          'إضافة حتى 15 منتج متنوع وتثبيت حتى 3 منتجات',
+          'أولوية متقدمة في شريط قصص الأسر وبطاقة زجاجية مميزة',
+          'إحصائيات حية للمشاهدات والطلبات وكوبونات خصم فعّالة',
+          'إرسال إشعارات فورية للمتابعين عند نشر جديد'
+        ]
+      },
+      bronze: {
+        id: 'bronze',
+        name: 'الباقة البرونزية',
+        price: 89,
+        priceLabel: '89 ر.س / شهرياً',
+        maxProducts: 20,
+        maxPinned: 3,
+        priorityRank: 1,
+        badge: 'احترافية متكاملة',
+        features: [
+          'إضافة حتى 20 منتج وتثبيت حتى 3 منتجات في الصدارة',
+          'دبوس ذهبي متوهج وأولوية قصوى في القصص والبطاقة العائمة',
+          'إحصائيات فورية شاملة وإدارة كاملة لكوبونات الخصم',
+          'بث إشعارات فورية للمتابعين بضغطة واحدة'
+        ]
+      }
+    };
+
+    let currentAccount = null;
+    let authPortalMode = 'register';
+    let pendingPdfDoc = null;
+    let pendingNewProductImg = null;
+    let appliedCouponCode = '';
+    let liveNotifications = [
+      {
+        id: 'notif-init-1',
+        title: 'أسرة الوردة البيضاء (أسرة موثقة ✓)',
+        planLabel: 'الباقة البرونزية',
+        planId: 'bronze',
+        message: 'نشرت حالة جديدة: مفارش ووسائد مطرزة يدوياً مع عرض خاص للمتابعين',
+        timeAgo: 'منذ 5 دقائق',
+        icon: '★'
+      },
+      {
+        id: 'notif-init-2',
+        title: 'مأكولات البيت (أسرة موثقة ✓)',
+        planLabel: 'الباقة المميزة',
+        planId: 'premium',
+        message: 'وجبات غداء منزلية طازجة جاهزة للطلب الآن في حيك',
+        timeAgo: 'منذ 18 دقيقة',
+        icon: '🍲'
+      }
+    ];
+
+    function getSortedProductsForFamily(fam) {
+      const prods = Array.isArray(fam.products) ? [...fam.products] : [];
+      return prods.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    }
+
+    function getOrderedFamiliesForStories() {
+      return [...familiesData].sort((a, b) => {
+        const rankA = SUBSCRIPTION_TIERS[a.tierId || 'free']?.priorityRank ?? 3;
+        const rankB = SUBSCRIPTION_TIERS[b.tierId || 'free']?.priorityRank ?? 3;
+        return rankA - rankB;
+      });
+    }
+
+    function ensureAccountStoreFields(acc) {
+      if (!acc) return acc;
+      acc.tierId = acc.tierId || 'free';
+      acc.products = (acc.products || []).map(p => ({ ...p, pinned: Boolean(p.pinned) }));
+      acc.analytics = acc.analytics || {
+        storyViews: 14,
+        cardClicks: 6,
+        ordersCount: 0,
+        followerBroadcasts: 0
+      };
+      acc.coupons = Array.isArray(acc.coupons) && acc.coupons.length ? acc.coupons : [
+        { id: 'cpn-default', code: 'OSAR15', discountPercent: 15, active: true }
+      ];
+      return acc;
+    }
+
+    function loadSavedFamilyAccount() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ACCOUNT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.storeName) {
+            currentAccount = ensureAccountStoreFields(parsed);
+            syncRegisteredFamilyToMap();
+          }
+        }
+        const rawNotifs = localStorage.getItem(STORAGE_KEY_NOTIFS);
+        if (rawNotifs) {
+          const parsedNotifs = JSON.parse(rawNotifs);
+          if (Array.isArray(parsedNotifs) && parsedNotifs.length) {
+            liveNotifications = parsedNotifs;
+          }
+        }
+      } catch (e) {
+        currentAccount = null;
+      }
+    }
+
+    function saveFamilyAccount() {
+      try {
+        if (currentAccount) {
+          localStorage.setItem(STORAGE_KEY_ACCOUNT, JSON.stringify(currentAccount));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_ACCOUNT);
+        }
+        localStorage.setItem(STORAGE_KEY_NOTIFS, JSON.stringify(liveNotifications));
+      } catch (e) {}
+    }
+
+    function renderNotificationsFeed() {
+      const container = document.getElementById('notifications-feed-list');
+      if (!container) return;
+      container.innerHTML = liveNotifications.map(n => {
+        const badgeCls = n.planId === 'bronze' ? 'bronze' : (n.planId === 'premium' ? 'premium' : 'free');
+        const accentColor = n.planId === 'bronze' ? '#FDE047' : (n.planId === 'premium' ? '#FFFC00' : '#10B981');
+        return `
+          <div class="panel-box" style="display:flex; gap:10px; align-items:flex-start;">
+            <div style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.08); color:${accentColor}; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:900;">${n.icon || '🔔'}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:800;">${n.title}</span>
+                <span class="plan-tag-badge ${badgeCls}">${n.planLabel || 'الباقة المجانية'}</span>
+              </div>
+              <div style="font-size:11px; color:#CBD5E1; margin-top:3px; line-height:1.45;">${n.message}</div>
+              <div style="font-size:10px; color:#94A3B8; margin-top:4px;">${n.timeAgo}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function broadcastInstantFollowerNotification() {
+      if (!currentAccount) return;
+      const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
+      const inputEl = document.getElementById('broadcast-msg-input');
+      const customText = inputEl ? inputEl.value.trim() : '';
+      const msg = customText || `جديد ${currentAccount.storeName}: منتجات طازجة متوفرة الآن للطلب السريع!`;
+
+      liveNotifications.unshift({
+        id: 'notif-' + Date.now(),
+        title: `${currentAccount.storeName} (أسرة موثقة ✓)`,
+        planLabel: tier.name,
+        planId: tier.id,
+        message: msg,
+        timeAgo: 'الآن',
+        icon: tier.id === 'bronze' ? '👑' : (tier.id === 'premium' ? '⚡' : '🔔')
+      });
+      if (liveNotifications.length > 20) liveNotifications.pop();
+
+      currentAccount.analytics.followerBroadcasts = (currentAccount.analytics.followerBroadcasts || 0) + 1;
+      saveFamilyAccount();
+      renderNotificationsFeed();
+      renderProfileView();
+      showToast('تم إرسال الإشعار الفوري للمتابعين في تبويب الإشعارات');
+    }
+
+    function syncRegisteredFamilyToMap() {
+      if (!currentAccount) return;
+      ensureAccountStoreFields(currentAccount);
+      const ringColor = currentAccount.tierId === 'bronze' || currentAccount.tierId === 'premium' ? 'yellow' : 'emerald';
+      const orderedProds = getSortedProductsForFamily(currentAccount);
+
+      const familyObj = {
+        id: currentAccount.familyId,
+        name: currentAccount.storeName,
+        subtitle: `${currentAccount.categoryLabel} • ${currentAccount.district}`,
+        category: currentAccount.category,
+        verified: true,
+        tierId: currentAccount.tierId,
+        distanceKm: 1.1,
+        ringColor,
+        rating: 5,
+        followed: true,
+        isCurrentUser: true,
+        worldX: -48,
+        worldY: -62,
+        avatar: currentAccount.avatar || 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80',
+        stories: currentAccount.stories && currentAccount.stories.length ? currentAccount.stories : [
+          {
+            id: 'st-user-init',
+            media: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80',
+            caption: `أهلاً بكم في ${currentAccount.storeName} (أسرة موثقة ✓) — نجهز طلباتكم بكل حب`,
+            timeAgo: 'الآن',
+            productId: orderedProds[0]?.id || 'up-1'
+          }
+        ],
+        products: orderedProds
+      };
+
+      const existingIdx = familiesData.findIndex(f => f.id === currentAccount.familyId);
+      if (existingIdx >= 0) {
+        familiesData[existingIdx] = familyObj;
+      } else {
+        familiesData.unshift(familyObj);
+      }
+    }
+
+    // ==================== 3. حالة الخريطة التفاعلية (HTML5 Canvas) ====================
+    const mapCam = {
+      offsetX: 0,
+      offsetY: 0,
+      zoom: 1,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      pinchStartDist: 0,
+      pinchStartZoom: 1,
+      pulsePhase: 0
+    };
+
+    let activeCategory = 'all';
+    let searchRadiusKm = 5;
+    let searchQuery = '';
+    let showFloatingCards = true;
+    let activeFloatingFamilyIds = ['fam-warda', 'fam-bait'];
+    let cart = [];
+
+    let currentStoryFam = null;
+    let currentStoryIdx = 0;
+    let storyProgress = 0;
+    let storyTimer = null;
+    let isStoryPaused = false;
+    let pressTimer = null;
+    let isLongPress = false;
+
+    let cameraStream = null;
+    let currentFacingMode = 'environment';
+    let capturedImageDataUrl = null;
+
+    const CITY_PARKS = [
+      { x: -240, y: -220, w: 150, h: 110, label: 'حديقة الياسمين' },
+      { x: 140, y: 140, w: 170, h: 120, label: 'الحديقة المركزية' },
+      { x: -260, y: 170, w: 140, h: 100, label: 'متنزه الربيع' },
+      { x: 180, y: -270, w: 140, h: 95, label: 'واحة النخيل' }
+    ];
+
+    const CITY_BLOCKS = [
+      { x: -160, y: -100, w: 110, h: 75 },
+      { x: 40, y: -170, w: 130, h: 85 },
+      { x: 35, y: 35, w: 125, h: 80 },
+      { x: -155, y: 55, w: 115, h: 85 },
+      { x: 220, y: -55, w: 120, h: 95 },
+      { x: -310, y: -40, w: 110, h: 90 }
+    ];
+
+    const CITY_LABELS = [
+      { x: 0, y: -18, text: 'طريق الملك فهد', major: true },
+      { x: 18, y: -135, text: 'شارع العليا', major: true },
+      { x: -180, y: -155, text: 'حي الورود', major: false },
+      { x: 165, y: -145, text: 'حي النخيل', major: false },
+      { x: 170, y: 105, text: 'حي الروضة', major: false },
+      { x: -175, y: 115, text: 'حي المروج', major: false }
+    ];
+
+    // ==================== 4. التهيئة الفورية عند التحميل ====================
+    function bootstrapApp() {
+      loadSavedFamilyAccount();
+      initCanvasMap();
+      renderStoriesRail();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      renderNotificationsFeed();
+      renderProfileView();
+      setupStoryTouchControls();
+      updateCartUI();
+      requestAnimationFrame(animateMapLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+
+    // ==================== 5. محرك الخريطة التفاعلية 100% Canvas ====================
+    function initCanvasMap() {
+      const viewport = document.getElementById('view-map');
+      const canvas = document.getElementById('city-map-canvas');
+
+      function resizeCanvas() {
+        const rect = viewport.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        drawCityMap();
+        syncMapPinsAndCards();
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || e.target.closest('.glass-card')) return;
+        mapCam.isDragging = true;
+        mapCam.dragStartX = e.clientX - mapCam.offsetX;
+        mapCam.dragStartY = e.clientY - mapCam.offsetY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!mapCam.isDragging) return;
+        mapCam.offsetX = Math.max(-420, Math.min(420, e.clientX - mapCam.dragStartX));
+        mapCam.offsetY = Math.max(-420, Math.min(420, e.clientY - mapCam.dragStartY));
+        drawCityMap();
+        updatePinPositionsOnly();
+      });
+
+      window.addEventListener('pointerup', () => {
+        mapCam.isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomMapBy(e.deltaY < 0 ? 0.14 : -0.14);
+      }, { passive: false });
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          mapCam.isDragging = false;
+          mapCam.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+          mapCam.pinchStartZoom = mapCam.zoom;
+        }
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && mapCam.pinchStartDist > 0) {
+          const dist = getTouchDistance(e.touches[0], e.touches[1]);
+          const ratio = dist / mapCam.pinchStartDist;
+          mapCam.zoom = Math.max(0.65, Math.min(2.1, mapCam.pinchStartZoom * ratio));
+          drawCityMap();
+          updatePinPositionsOnly();
+        }
+      }, { passive: true });
+    }
+
+    function getTouchDistance(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function worldToScreen(wx, wy) {
+      const viewport = document.getElementById('view-map');
+      const rect = viewport.getBoundingClientRect();
+      const cx = (rect.width || 390) / 2 + mapCam.offsetX;
+      const cy = (rect.height || 520) / 2 + mapCam.offsetY;
+      return {
+        x: cx + wx * mapCam.zoom,
+        y: cy + wy * mapCam.zoom
+      };
+    }
+
+    function drawCityMap() {
+      const canvas = document.getElementById('city-map-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#0D0F14';
+      ctx.fillRect(0, 0, width, height);
+
+      const centerX = width / 2 + mapCam.offsetX;
+      const centerY = height / 2 + mapCam.offsetY;
+
+      ctx.translate(centerX, centerY);
+      ctx.scale(mapCam.zoom, mapCam.zoom);
+
+      ctx.strokeStyle = '#151924';
+      ctx.lineWidth = 2;
+      const gridStep = 65;
+      for (let gx = -650; gx <= 650; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, -650);
+        ctx.lineTo(gx, 650);
+        ctx.stroke();
+      }
+      for (let gy = -650; gy <= 650; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(-650, gy);
+        ctx.lineTo(650, gy);
+        ctx.stroke();
+      }
+
+      CITY_BLOCKS.forEach(b => {
+        ctx.fillStyle = '#121620';
+        ctx.strokeStyle = '#1A202E';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, b.x, b.y, b.w, b.h, 12);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      CITY_PARKS.forEach(p => {
+        ctx.fillStyle = '#0E1D1A';
+        ctx.strokeStyle = '#15322C';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, p.x, p.y, p.w, p.h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#34D399';
+        ctx.globalAlpha = 0.55;
+        ctx.font = '700 11px system-ui, Tahoma, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.label, p.x + p.w / 2, p.y + p.h / 2 + 4);
+        ctx.globalAlpha = 1;
+      });
+
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1E2433';
+      ctx.lineWidth = 18;
+
+      ctx.beginPath();
+      ctx.moveTo(-650, 0);
+      ctx.lineTo(650, 0);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -650);
+      ctx.lineTo(0, 650);
+      ctx.stroke();
+
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(-550, 320);
+      ctx.quadraticCurveTo(-50, 80, 520, -340);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-520, -240);
+      ctx.quadraticCurveTo(40, -190, 560, 240);
+      ctx.stroke();
+
+      ctx.setLineDash([10, 10]);
+      ctx.strokeStyle = '#2E374D';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-650, 0);
+      ctx.lineTo(650, 0);
+      ctx.moveTo(0, -650);
+      ctx.lineTo(0, 650);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const radiusPx = searchRadiusKm * 46;
+      const radGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, radiusPx);
+      radGrad.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+      radGrad.addColorStop(0.75, 'rgba(16, 185, 129, 0.05)');
+      radGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+      ctx.fillStyle = radGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, radiusPx, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, radiusPx, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#10B981';
+      ctx.font = '800 10px system-ui, Tahoma, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(`نطاق ${searchRadiusKm} كم`, 0, -radiusPx - 6);
+
+      CITY_LABELS.forEach(lbl => {
+        ctx.fillStyle = lbl.major ? '#94A3B8' : '#64748B';
+        ctx.font = lbl.major ? '800 11px system-ui, Tahoma, Arial' : '700 11px system-ui, Tahoma, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl.text, lbl.x, lbl.y);
+      });
+
+      const pulseRadius = 12 + Math.sin(mapCam.pulsePhase) * 7;
+      const pulseAlpha = 0.38 - Math.sin(mapCam.pulsePhase) * 0.22;
+
+      ctx.fillStyle = `rgba(56, 189, 248, ${Math.max(0.08, pulseAlpha)})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function animateMapLoop() {
+      mapCam.pulsePhase += 0.055;
+      const mapView = document.getElementById('view-map');
+      if (mapView && mapView.style.display !== 'none') {
+        drawCityMap();
+      }
+      requestAnimationFrame(animateMapLoop);
+    }
+
+    function zoomMapBy(delta) {
+      mapCam.zoom = Math.max(0.65, Math.min(2.1, Number((mapCam.zoom + delta).toFixed(2))));
+      drawCityMap();
+      updatePinPositionsOnly();
+    }
+
+    function resetMapCamera() {
+      mapCam.offsetX = 0;
+      mapCam.offsetY = 0;
+      mapCam.zoom = 1;
+      drawCityMap();
+      updatePinPositionsOnly();
+      showToast('تم توسيط الخريطة على موقعك');
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      syncMapPinsAndCards();
+    }
+
+    function setSearchRadius(km) {
+      searchRadiusKm = km;
+      document.querySelectorAll('.radius-chip').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.km) === km);
+      });
+      drawCityMap();
+      syncMapPinsAndCards();
+      showToast(`عرض الأسر ضمن نطاق ${km} كم`);
+    }
+
+    // ==================== 6. دبابيس الأسر والبطاقات الزجاجية العائمة ====================
+    function getFilteredFamilies() {
+      const q = searchQuery.trim().toLowerCase();
+      return familiesData.filter(f => {
+        const matchCat = activeCategory === 'all' || f.category === activeCategory;
+        const matchRadius = f.distanceKm <= searchRadiusKm;
+        const matchQuery = !q ||
+          f.name.toLowerCase().includes(q) ||
+          f.subtitle.toLowerCase().includes(q) ||
+          f.products.some(p => p.name.toLowerCase().includes(q));
+        return matchCat && matchRadius && matchQuery;
+      });
+    }
+
+    function syncMapPinsAndCards() {
+      const overlay = document.getElementById('map-pins-overlay');
+      const filtered = getFilteredFamilies();
+
+      overlay.innerHTML = filtered.map(fam => {
+        const pos = worldToScreen(fam.worldX, fam.worldY);
+        const colorCls = fam.tierId === 'bronze'
+          ? 'gold'
+          : (fam.tierId === 'premium' ? 'premium-glow' : (fam.ringColor === 'yellow' ? 'yellow' : 'emerald'));
+        const verifiedMark = fam.verified ? ' <span style="color:#10B981;">✓</span>' : '';
+        const crownMark = fam.tierId === 'bronze' ? '👑 ' : (fam.tierId === 'premium' ? '⚡ ' : '');
+        return `
+          <button
+            id="pin-${fam.id}"
+            onclick="focusFamilyCard('${fam.id}')"
+            style="left: ${pos.x}px; top: ${pos.y}px;"
+            class="map-pin"
+          >
+            <span class="pin-label">${crownMark}${fam.name}${verifiedMark} • ${fam.distanceKm} كم</span>
+            <div class="pin-head ${colorCls}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="pin-tip ${colorCls}"></div>
+          </button>
+        `;
+      }).join('');
+
+      renderFloatingCards(filtered);
+    }
+
+    function updatePinPositionsOnly() {
+      const filtered = getFilteredFamilies();
+      filtered.forEach(fam => {
+        const el = document.getElementById(`pin-${fam.id}`);
+        if (el) {
+          const pos = worldToScreen(fam.worldX, fam.worldY);
+          el.style.left = `${pos.x}px`;
+          el.style.top = `${pos.y}px`;
+        }
+      });
+    }
+
+    function renderFloatingCards(filteredFamilies) {
+      const layer = document.getElementById('floating-cards-layer');
+      if (!showFloatingCards) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      const cardsToDisplay = filteredFamilies.filter(f => activeFloatingFamilyIds.includes(f.id));
+
+      layer.innerHTML = cardsToDisplay.map((fam, idx) => {
+        const dotCls = fam.ringColor === 'yellow' ? 'yellow' : 'emerald';
+        const tierId = fam.tierId || 'free';
+        const tierInfo = SUBSCRIPTION_TIERS[tierId] || SUBSCRIPTION_TIERS.free;
+        const cardTierCls = tierId === 'bronze' ? 'tier-bronze-card' : (tierId === 'premium' ? 'tier-premium-card' : '');
+        const planBadgeHtml = tierId !== 'free'
+          ? `<span class="plan-tag-badge ${tierId}">${tierId === 'bronze' ? '👑 برونزية' : '⚡ مميزة'}</span>`
+          : '';
+        const sortedProds = getSortedProductsForFamily(fam);
+        const alignCss = idx === 0
+          ? 'align-self: flex-start; width: 242px; max-width: 85%;'
+          : 'align-self: flex-end; width: 236px; max-width: 85%;';
+
+        if (fam.id === 'fam-bait' || sortedProds.length >= 3 || fam.isCurrentUser) {
+          const previewProds = sortedProds.slice(0, 3);
+          return `
+            <div style="${alignCss}" class="glass-card ${cardTierCls}" onclick="recordFamilyCardClick('${fam.id}')">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <span class="status-dot ${dotCls}"></span>
+                  <div>
+                    <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                      <span class="card-title">${fam.name}</span>
+                      ${fam.verified ? '<span class="verified-badge">أسرة موثقة ✓</span>' : ''}
+                      ${planBadgeHtml}
+                    </div>
+                  </div>
+                </div>
+                <button class="close-mini-btn" onclick="event.stopPropagation(); dismissFloatingCard('${fam.id}')">✕</button>
+              </div>
+              <div class="dishes-grid">
+                ${previewProds.map(p => `
+                  <div class="dish-item" onclick="event.stopPropagation(); addToCart('${fam.id}', '${p.id}')">
+                    <div style="position:relative;">
+                      <img src="${p.image}" onerror="this.src='https://placehold.co/100x100/171a21/ffffff?text=طبق'" alt="${p.name}">
+                      ${p.pinned ? '<span style="position:absolute; top:2px; right:2px; background:#FFFC00; color:#000; font-size:7px; font-weight:900; padding:0 3px; border-radius:4px;">★</span>' : ''}
+                    </div>
+                    <span class="dish-price">${p.price} ر.س</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="card-footer-actions">
+                <button class="order-now-btn" onclick="event.stopPropagation(); quickOrderFamily('${fam.id}')">طلب الآن • ${tierInfo.maxProducts} حد</button>
+                <button class="story-jump-btn" onclick="event.stopPropagation(); openStoryViewer('${fam.id}')" title="مشاهدة الحالة">‹</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const stars = '★'.repeat(fam.rating) + '☆'.repeat(5 - fam.rating);
+        return `
+          <div style="${alignCss}" class="glass-card ${cardTierCls}" onclick="recordFamilyCardClick('${fam.id}')">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="status-dot ${dotCls}"></span>
+                <div>
+                  <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                    <span class="card-title">${fam.name}</span>
+                    ${fam.verified ? '<span class="verified-badge">بائع موثق ✓</span>' : ''}
+                    ${planBadgeHtml}
+                  </div>
+                  <div class="card-sub">${fam.subtitle}</div>
+                </div>
+              </div>
+              <button class="close-mini-btn" onclick="event.stopPropagation(); dismissFloatingCard('${fam.id}')">✕</button>
+            </div>
+            <div class="card-body-split">
+              <div>
+                <div class="stars-row">${stars}</div>
+                <button class="follow-btn ${fam.followed ? 'following' : ''}" onclick="event.stopPropagation(); toggleFollowFamily('${fam.id}')">
+                  ${fam.followed ? 'متابَع ✓' : 'متابعة'}
+                </button>
+              </div>
+              <div class="mini-thumbs-row">
+                ${sortedProds.slice(0, 2).map(p => `
+                  <div class="mini-thumb" onclick="event.stopPropagation(); addToCart('${fam.id}', '${p.id}')" title="${p.name}">
+                    <img src="${p.image}" onerror="this.src='https://placehold.co/100x100/171a21/ffffff?text=منتج'" alt="${p.name}">
+                    <span class="mini-thumb-price">${p.price} ر.س</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function recordFamilyCardClick(familyId) {
+      if (currentAccount && familyId === currentAccount.familyId) {
+        ensureAccountStoreFields(currentAccount);
+        currentAccount.analytics.cardClicks++;
+        saveFamilyAccount();
+      }
+    }
+
+    function focusFamilyCard(familyId) {
+      const fam = familiesData.find(f => f.id === familyId);
+      if (!fam) return;
+      recordFamilyCardClick(familyId);
+      showFloatingCards = true;
+      document.getElementById('toggle-cards-btn').textContent = 'إخفاء البطاقات';
+
+      if (!activeFloatingFamilyIds.includes(familyId)) {
+        if (activeFloatingFamilyIds.length >= 2) activeFloatingFamilyIds.shift();
+        activeFloatingFamilyIds.push(familyId);
+      }
+
+      mapCam.offsetX = -fam.worldX * 0.55;
+      mapCam.offsetY = -fam.worldY * 0.55;
+      drawCityMap();
+      syncMapPinsAndCards();
+    }
+
+    function dismissFloatingCard(familyId) {
+      activeFloatingFamilyIds = activeFloatingFamilyIds.filter(id => id !== familyId);
+      syncMapPinsAndCards();
+    }
+
+    function toggleFloatingCards() {
+      showFloatingCards = !showFloatingCards;
+      document.getElementById('toggle-cards-btn').textContent = showFloatingCards ? 'إخفاء البطاقات' : 'إظهار البطاقات';
+      if (showFloatingCards && activeFloatingFamilyIds.length === 0) {
+        activeFloatingFamilyIds = ['fam-warda', 'fam-bait'];
+      }
+      syncMapPinsAndCards();
+    }
+
+    function toggleFollowFamily(familyId) {
+      const fam = familiesData.find(f => f.id === familyId);
+      if (!fam) return;
+      fam.followed = !fam.followed;
+      showToast(fam.followed ? `تمت متابعة ${fam.name}` : `تم إلغاء متابعة ${fam.name}`);
+      syncMapPinsAndCards();
+    }
+
+    // ==================== 7. قصص الأسر ومشغل الحالات ====================
+    function renderStoriesRail() {
+      const rail = document.getElementById('stories-rail');
+      const ordered = getOrderedFamiliesForStories();
+      rail.innerHTML = ordered.map(fam => {
+        const isBronze = fam.tierId === 'bronze';
+        const isPremium = fam.tierId === 'premium';
+        const ringCls = fam.ringColor === 'yellow' ? 'ring-yellow' : 'ring-emerald';
+        const crownStyle = isBronze ? 'box-shadow: 0 0 14px rgba(250, 204, 21, 0.78);' : (isPremium ? 'box-shadow: 0 0 13px rgba(16, 185, 129, 0.65);' : '');
+        const tag = isBronze ? '👑 ' : (isPremium ? '⚡ ' : '');
+        return `
+          <button class="story-item" onclick="openStoryViewer('${fam.id}')">
+            <div class="story-ring ${ringCls}" style="${crownStyle}">
+              <img src="${fam.avatar}" onerror="this.src='https://placehold.co/100x100/171a21/ffffff?text=أسرة'" class="story-avatar" alt="${fam.name}">
+            </div>
+            <span class="story-name">${tag}${fam.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openStoryViewer(familyId) {
+      const fam = familiesData.find(f => f.id === familyId);
+      if (!fam || !fam.stories.length) return;
+      if (currentAccount && fam.id === currentAccount.familyId) {
+        ensureAccountStoreFields(currentAccount);
+        currentAccount.analytics.storyViews++;
+        saveFamilyAccount();
+      }
+      currentStoryFam = fam;
+      currentStoryIdx = 0;
+      document.getElementById('stories-viewer').classList.add('open');
+      loadStorySlide();
+    }
+
+    function loadStorySlide() {
+      if (!currentStoryFam) return;
+      const story = currentStoryFam.stories[currentStoryIdx];
+      if (!story) {
+        closeStoryViewer();
+        return;
+      }
+
+      const bars = document.getElementById('story-progress-bars');
+      bars.innerHTML = currentStoryFam.stories.map((_, i) => `
+        <div class="progress-track">
+          <div id="story-bar-${i}" class="progress-fill" style="width:${i < currentStoryIdx ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('story-avatar').src = currentStoryFam.avatar;
+      document.getElementById('story-family-name').innerHTML = `${currentStoryFam.name} ${currentStoryFam.verified ? '<span class="verified-badge">أسرة موثقة ✓</span>' : ''}`;
+      document.getElementById('story-meta').textContent = `${story.timeAgo} • تبعد ${currentStoryFam.distanceKm} كم`;
+      document.getElementById('story-media').src = story.media;
+      document.getElementById('story-caption').textContent = story.caption;
+
+      const prod = currentStoryFam.products.find(p => p.id === story.productId) || currentStoryFam.products[0];
+      const orderBtn = document.getElementById('story-order-btn');
+      if (prod) {
+        orderBtn.textContent = `اطلب الآن • ${prod.price} ر.س`;
+        orderBtn.onclick = () => {
+          addToCart(currentStoryFam.id, prod.id);
+          closeStoryViewer();
+          openCartModal();
+        };
+      }
+
+      const followBtn = document.getElementById('story-follow-btn');
+      followBtn.textContent = currentStoryFam.followed ? 'متابَع ✓' : 'متابعة';
+      followBtn.onclick = () => {
+        toggleFollowFamily(currentStoryFam.id);
+        followBtn.textContent = currentStoryFam.followed ? 'متابَع ✓' : 'متابعة';
+      };
+
+      storyProgress = 0;
+      clearInterval(storyTimer);
+      storyTimer = setInterval(() => {
+        if (isStoryPaused) return;
+        storyProgress += 1;
+        const bar = document.getElementById(`story-bar-${currentStoryIdx}`);
+        if (bar) bar.style.width = `${Math.min(100, storyProgress)}%`;
+        if (storyProgress >= 100) {
+          clearInterval(storyTimer);
+          nextStorySlide();
+        }
+      }, 50);
+    }
+
+    function nextStorySlide() {
+      if (!currentStoryFam) return;
+      if (currentStoryIdx < currentStoryFam.stories.length - 1) {
+        currentStoryIdx++;
+        loadStorySlide();
+      } else {
+        const famIdx = familiesData.findIndex(f => f.id === currentStoryFam.id);
+        if (famIdx < familiesData.length - 1) {
+          openStoryViewer(familiesData[famIdx + 1].id);
+        } else {
+          closeStoryViewer();
+        }
+      }
+    }
+
+    function prevStorySlide() {
+      if (!currentStoryFam) return;
+      if (currentStoryIdx > 0) currentStoryIdx--;
+      loadStorySlide();
+    }
+
+    function closeStoryViewer() {
+      clearInterval(storyTimer);
+      currentStoryFam = null;
+      document.getElementById('stories-viewer').classList.remove('open');
+    }
+
+    function setupStoryTouchControls() {
+      const area = document.getElementById('story-touch-area');
+      const header = document.getElementById('story-header');
+      const footer = document.getElementById('story-footer');
+      const bars = document.getElementById('story-progress-bars');
+
+      area.addEventListener('pointerdown', () => {
+        isLongPress = false;
+        pressTimer = setTimeout(() => {
+          isLongPress = true;
+          isStoryPaused = true;
+          header.style.opacity = '0';
+          footer.style.opacity = '0';
+          bars.style.opacity = '0';
+        }, 180);
+      });
+
+      area.addEventListener('pointerup', (e) => {
+        clearTimeout(pressTimer);
+        if (isLongPress) {
+          isStoryPaused = false;
+          header.style.opacity = '1';
+          footer.style.opacity = '1';
+          bars.style.opacity = '1';
+          isLongPress = false;
+          return;
+        }
+        const rect = area.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        if (clickX > rect.width * 0.65) prevStorySlide();
+        else nextStorySlide();
+      });
+    }
+
+    // ==================== 8. الكاميرا الحقيقية المباشرة ====================
+    async function openLiveCamera() {
+      document.getElementById('live-camera-modal').classList.add('open');
+      resetCameraUI();
+      await startCameraStream();
+    }
+
+    function resetCameraUI() {
+      document.getElementById('camera-video').style.display = 'block';
+      document.getElementById('camera-canvas').style.display = 'none';
+      document.getElementById('camera-preview-img').style.display = 'none';
+      document.getElementById('camera-fallback-box').style.display = 'none';
+      document.getElementById('camera-capture-controls').style.display = 'flex';
+      document.getElementById('camera-publish-controls').style.display = 'none';
+      capturedImageDataUrl = null;
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const video = document.getElementById('camera-video');
+      const fallback = document.getElementById('camera-fallback-box');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.style.display = 'none';
+        fallback.style.display = 'block';
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: currentFacingMode },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        fallback.style.display = 'none';
+      } catch (err) {
+        video.style.display = 'none';
+        fallback.style.display = 'block';
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+    }
+
+    async function flipCamera() {
+      currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+      await startCameraStream();
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById('camera-video');
+      const canvas = document.getElementById('camera-canvas');
+
+      if (video.style.display === 'none' || !video.videoWidth) {
+        useDemoCameraShot();
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      capturedImageDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      video.style.display = 'none';
+      canvas.style.display = 'block';
+      document.getElementById('camera-capture-controls').style.display = 'none';
+      document.getElementById('camera-publish-controls').style.display = 'flex';
+      stopCameraStream();
+    }
+
+    function handleCameraFallbackFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => showCapturedImagePreview(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function useDemoCameraShot() {
+      showCapturedImagePreview('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80');
+    }
+
+    function showCapturedImagePreview(dataUrl) {
+      stopCameraStream();
+      capturedImageDataUrl = dataUrl;
+      document.getElementById('camera-video').style.display = 'none';
+      document.getElementById('camera-canvas').style.display = 'none';
+      document.getElementById('camera-fallback-box').style.display = 'none';
+
+      const preview = document.getElementById('camera-preview-img');
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+
+      document.getElementById('camera-capture-controls').style.display = 'none';
+      document.getElementById('camera-publish-controls').style.display = 'flex';
+    }
+
+    async function retakeCameraPhoto() {
+      resetCameraUI();
+      await startCameraStream();
+    }
+
+    function publishCapturedStory() {
+      const caption = document.getElementById('snap-caption-input').value.trim() || 'منتج منزلي طازج جاهز الآن 🔥';
+      const price = Number(document.getElementById('snap-price-input').value) || 25;
+      const image = capturedImageDataUrl || 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80';
+
+      if (currentAccount) {
+        const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
+        if (currentAccount.products.length >= tier.maxProducts) {
+          closeLiveCamera();
+          switchTab('profile');
+          showToast(`وصلت للحد الأقصى (${tier.maxProducts} منتجات) — رقِّ باقتك لإضافة المزيد`);
+          return;
+        }
+        const newProdId = 'up-' + Date.now();
+        currentAccount.products.unshift({ id: newProdId, name: caption.slice(0, 24), price, image });
+        currentAccount.stories = currentAccount.stories || [];
+        currentAccount.stories.unshift({ id: 'st-' + Date.now(), media: image, caption, timeAgo: 'الآن', productId: newProdId });
+        saveFamilyAccount();
+        syncRegisteredFamilyToMap();
+      } else {
+        // نشر فوري لحالة زائر/تجربة في شريط القصص العلوي
+        const guestFamId = 'fam-guest-snap';
+        let guestFam = familiesData.find(f => f.id === guestFamId);
+        const prodId = 'gp-' + Date.now();
+        if (!guestFam) {
+          guestFam = {
+            id: guestFamId,
+            name: 'لقطة حية الآن',
+            subtitle: 'مشاركة مباشرة',
+            category: 'food',
+            verified: false,
+            distanceKm: 0.8,
+            ringColor: 'yellow',
+            rating: 5,
+            followed: false,
+            worldX: -25,
+            worldY: 25,
+            avatar: image,
+            stories: [],
+            products: []
+          };
+          familiesData.unshift(guestFam);
+        }
+        guestFam.products.unshift({ id: prodId, name: caption.slice(0, 24), price, image });
+        guestFam.stories.unshift({ id: 'st-' + Date.now(), media: image, caption, timeAgo: 'الآن', productId: prodId });
+      }
+
+      document.getElementById('snap-caption-input').value = '';
+      closeLiveCamera();
+      renderStoriesRail();
+      syncMapPinsAndCards();
+      renderProfileView();
+      switchTab('map');
+      showToast('تم نشر الحالة في شريط قصص الأسر بنجاح!');
+    }
+
+    function closeLiveCamera() {
+      stopCameraStream();
+      document.getElementById('live-camera-modal').classList.remove('open');
+    }
+
+    // ==================== 9. السلة والطلبات عبر واتساب ====================
+    function addToCart(familyId, productId) {
+      const fam = familiesData.find(f => f.id === familyId);
+      const prod = fam?.products.find(p => p.id === productId);
+      if (!fam || !prod) return;
+
+      const existing = cart.find(i => i.productId === productId);
+      if (existing) existing.qty++;
+      else cart.push({ familyId, familyName: fam.name, productId, name: prod.name, price: prod.price, image: prod.image, qty: 1 });
+
+      updateCartUI();
+      showToast(`أُضيف "${prod.name}" إلى السلة`);
+    }
+
+    function quickOrderFamily(familyId) {
+      const fam = familiesData.find(f => f.id === familyId);
+      const sorted = fam ? getSortedProductsForFamily(fam) : [];
+      if (!fam || !sorted.length) return;
+      addToCart(familyId, sorted[0].id);
+      openCartModal();
+    }
+
+    function getActiveCouponObject() {
+      const code = (appliedCouponCode || '').trim().toUpperCase();
+      if (!code) return null;
+      if (currentAccount && Array.isArray(currentAccount.coupons)) {
+        const found = currentAccount.coupons.find(c => c.active && c.code.toUpperCase() === code);
+        if (found) return found;
+      }
+      if (code === 'OSAR15') {
+        return { code: 'OSAR15', discountPercent: 15, active: true };
+      }
+      return null;
+    }
+
+    function applyCartCouponCode() {
+      const input = document.getElementById('cart-coupon-input');
+      const code = (input ? input.value : '').trim().toUpperCase();
+      if (!code) {
+        appliedCouponCode = '';
+        updateCartUI();
+        return;
+      }
+      appliedCouponCode = code;
+      const coupon = getActiveCouponObject();
+      if (coupon) {
+        showToast(`تم تطبيق كوبون ${coupon.code} بخصم ${coupon.discountPercent}%`);
+      } else {
+        showToast('الكود غير مفعّل أو غير صحيح');
+      }
+      updateCartUI();
+    }
+
+    function getCartTotals() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const coupon = getActiveCouponObject();
+      const discountAmount = coupon ? Math.round((subtotal * coupon.discountPercent) / 100) : 0;
+      const total = Math.max(0, subtotal - discountAmount);
+      return { subtotal, discountAmount, total, coupon };
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const topBadge = document.getElementById('top-cart-badge');
+      const bottomBadge = document.getElementById('bottom-nav-badge');
+      const notifCount = document.getElementById('notif-cart-count');
+
+      topBadge.textContent = count;
+      topBadge.style.display = count > 0 ? 'flex' : 'none';
+      if (bottomBadge) bottomBadge.textContent = count > 0 ? count : '2';
+      if (notifCount) notifCount.textContent = count;
+
+      const list = document.getElementById('cart-items-list');
+      const footer = document.getElementById('cart-footer');
+
+      if (!cart.length) {
+        footer.style.display = 'none';
+        list.innerHTML = `<p style="text-align:center; font-size:12px; color:#94A3B8; padding:24px 0;">السلة فارغة حالياً. اضغط على أي منتج من البطاقات لإضافته.</p>`;
+        return;
+      }
+
+      footer.style.display = 'flex';
+      list.innerHTML = cart.map(item => `
+        <div style="background:#0D0F14; border:1px solid rgba(255,255,255,0.1); border-radius:13px; padding:9px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <img src="${item.image}" style="width:42px; height:42px; border-radius:9px; object-fit:cover;">
+            <div>
+              <div style="font-size:10px; color:#10B981; font-weight:800;">${item.familyName}</div>
+              <div style="font-size:12px; font-weight:800;">${item.name}</div>
+              <div style="font-size:12px; font-weight:900; color:#FFFC00;">${item.price * item.qty} ر.س</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button onclick="changeCartQty('${item.productId}', 1)" style="width:25px; height:25px; border-radius:7px; background:rgba(255,255,255,0.1); border:none; color:#fff; font-weight:900; cursor:pointer;">+</button>
+            <span style="font-size:12px; font-weight:800;">${item.qty}</span>
+            <button onclick="changeCartQty('${item.productId}', -1)" style="width:25px; height:25px; border-radius:7px; background:rgba(255,255,255,0.1); border:none; color:#fff; font-weight:900; cursor:pointer;">-</button>
+          </div>
+        </div>
+      `).join('');
+
+      const { subtotal, discountAmount, total, coupon } = getCartTotals();
+      const discRow = document.getElementById('cart-discount-summary');
+      if (coupon && discountAmount > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('cart-discount-label').textContent = `خصم كوبون (${coupon.code} -${coupon.discountPercent}%)`;
+        document.getElementById('cart-discount-amount').textContent = `-${discountAmount} ر.س`;
+      } else {
+        discRow.style.display = 'none';
+      }
+      document.getElementById('cart-total-price').textContent = discountAmount > 0 ? `${total} ر.س (بدل ${subtotal} ر.س)` : `${total} ر.س`;
+    }
+
+    function changeCartQty(productId, delta) {
+      const idx = cart.findIndex(i => i.productId === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function openCartModal() {
+      updateCartUI();
+      document.getElementById('cart-modal').classList.add('open');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cart-modal').classList.remove('open');
+    }
+
+    function completeOrder(method) {
+      const { total, coupon } = getCartTotals();
+      const orderedUserProducts = cart.filter(i => currentAccount && i.familyId === currentAccount.familyId);
+      if (currentAccount && orderedUserProducts.length > 0) {
+        ensureAccountStoreFields(currentAccount);
+        currentAccount.analytics.ordersCount += orderedUserProducts.reduce((s, i) => s + i.qty, 0);
+        saveFamilyAccount();
+      }
+      if (method === 'whatsapp') {
+        const lines = cart.map(i => `• ${i.name} (${i.familyName}) × ${i.qty} = ${i.price * i.qty} ر.س`).join('\n');
+        const couponLine = coupon ? `\nكوبون الخصم: ${coupon.code} (-${coupon.discountPercent}%)` : '';
+        const msg = `السلام عليكم، لدي طلب جديد عبر تطبيق *أسر شات*:\n\n${lines}${couponLine}\n\n*الإجمالي: ${total} ر.س*`;
+        window.open(`https://wa.me/966500000000?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+      cart = [];
+      appliedCouponCode = '';
+      const cInput = document.getElementById('cart-coupon-input');
+      if (cInput) cInput.value = '';
+      updateCartUI();
+      closeCartModal();
+      renderProfileView();
+      showToast('تم إرسال طلبك للأسرة المنتجة بنجاح!');
+    }
+
+    // ==================== 10. التنقل بين التبويبات ====================
+    function switchTab(tab) {
+      const mapEl = document.getElementById('view-map');
+      const filtersEl = document.getElementById('map-filters-row');
+
+      mapEl.style.display = tab === 'map' ? 'block' : 'none';
+      filtersEl.style.display = tab === 'map' ? 'flex' : 'none';
+
+      ['home', 'notifications', 'profile'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('active', id === tab);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'map') {
+        drawCityMap();
+        syncMapPinsAndCards();
+      } else if (tab === 'profile') {
+        renderProfileView();
+      }
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+    }
+
+    function renderHomeFamilies() {
+      const container = document.getElementById('home-families-list');
+      container.innerHTML = familiesData.map(fam => `
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <img src="${fam.avatar}" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid ${fam.ringColor === 'yellow' ? '#FFFC00' : '#10B981'};">
+              <div>
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <span style="font-size:13px; font-weight:900;">${fam.name}</span>
+                  ${fam.verified ? '<span class="verified-badge">أسرة موثقة ✓</span>' : ''}
+                </div>
+                <div style="font-size:10.5px; color:#94A3B8; margin-top:2px;">${fam.subtitle} • ${fam.distanceKm} كم</div>
+              </div>
+            </div>
+            <button onclick="switchTab('map'); focusFamilyCard('${fam.id}')" style="padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.1); border:none; color:#FFFC00; font-size:10.5px; font-weight:800; cursor:pointer;">على الخريطة</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            ${fam.products.map(p => `
+              <div onclick="addToCart('${fam.id}', '${p.id}')" style="background:#0D0F14; border:1px solid rgba(255,255,255,0.08); border-radius:11px; padding:7px; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+                  <img src="${p.image}" style="width:32px; height:32px; border-radius:7px; object-fit:cover; flex-shrink:0;">
+                  <div style="overflow:hidden;">
+                    <div style="font-size:10.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+                    <div style="font-size:10.5px; font-weight:900; color:#10B981;">${p.price} ر.س</div>
+                  </div>
+                </div>
+                <span style="color:#FFFC00; font-weight:900; font-size:14px;">+</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 11. بوابة تسجيل الأسر المنتجة (PDF) ولوحة المتجر والباقات ====================
+    function renderProfileView() {
+      const container = document.getElementById('profile-dynamic-container');
+      if (!container) return;
+
+      if (!currentAccount) {
+        container.innerHTML = `
+          <div class="panel-box" style="display:flex; flex-direction:column; gap:11px;">
+            <div style="text-align:center; padding:4px 0;">
+              <div style="width:46px; height:46px; border-radius:15px; background:rgba(16,185,129,0.16); color:#10B981; display:flex; align-items:center; justify-content:center; margin:0 auto 7px; font-size:21px;">🏪</div>
+              <h2 style="font-size:15px; font-weight:900;">بوابة الأسر المنتجة</h2>
+              <p style="font-size:11px; color:#94A3B8; margin-top:3px;">سجّل متجرك وأرفق وثيقة الأسر المنتجة (PDF) للحصول على شارة بائع موثق ✓ والظهور على الخريطة</p>
+            </div>
+
+            <div class="auth-switch-tabs">
+              <button type="button" class="auth-tab-btn ${authPortalMode === 'register' ? 'active' : ''}" onclick="setAuthPortalMode('register')">تسجيل أسرة منتجة</button>
+              <button type="button" class="auth-tab-btn ${authPortalMode === 'login' ? 'active' : ''}" onclick="setAuthPortalMode('login')">دخول متجري</button>
+            </div>
+
+            ${authPortalMode === 'register' ? renderRegisterFormHTML() : renderLoginFormHTML()}
+          </div>
+        `;
+        return;
+      }
+
+      ensureAccountStoreFields(currentAccount);
+      const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
+      const usedCount = currentAccount.products.length;
+      const pinnedCount = currentAccount.products.filter(p => p.pinned).length;
+      const percentUsed = Math.min(100, Math.round((usedCount / tier.maxProducts) * 100));
+      const analytics = currentAccount.analytics;
+      const engagementRate = analytics.storyViews > 0
+        ? Math.min(100, Math.round(((analytics.cardClicks + analytics.ordersCount) / analytics.storyViews) * 100))
+        : 0;
+      const canUseAdvancedFeatures = currentAccount.tierId === 'premium' || currentAccount.tierId === 'bronze';
+      const sortedAccountProds = getSortedProductsForFamily(currentAccount);
+
+      container.innerHTML = `
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:11px;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="story-ring ${currentAccount.tierId === 'free' ? 'ring-emerald' : 'ring-yellow'}" style="width:52px; height:52px;">
+                <img src="${currentAccount.avatar}" onerror="this.src='https://placehold.co/100x100/171a21/ffffff?text=أ'" class="story-avatar" alt="${currentAccount.storeName}">
+              </div>
+              <div>
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <span style="font-size:14px; font-weight:900;">${currentAccount.storeName}</span>
+                  <span class="verified-badge">أسرة موثقة ✓</span>
+                  <span class="plan-tag-badge ${currentAccount.tierId}">${tier.name}</span>
+                </div>
+                <div style="font-size:10.5px; color:#94A3B8; margin-top:2px;">${currentAccount.categoryLabel} • ${currentAccount.district}</div>
+                <div style="font-size:10px; color:#34D399; margin-top:3px;">📄 الوثيقة المعتمدة: ${currentAccount.pdfFileName}</div>
+              </div>
+            </div>
+            <button onclick="logoutFamilyAccount()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color:#CBD5E1; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px; cursor:pointer;">خروج</button>
+          </div>
+
+          <div style="background:#0D0F14; border:1px solid rgba(255,255,255,0.08); border-radius:11px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:5px;">
+              <span style="font-weight:800; color:#FFFC00;">${tier.name} • المثبّت ${pinnedCount}/${tier.maxPinned}</span>
+              <span style="font-weight:900; color:#fff;">${usedCount} / ${tier.maxProducts} منتجات</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width:${percentUsed}%;"></div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button onclick="openLiveCamera()" class="btn-primary-yellow">📷 نشر حالة</button>
+            <button onclick="openAddProductModal()" class="btn-primary-emerald">+ إضافة منتج</button>
+          </div>
+        </div>
+
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="font-size:13px; font-weight:900;">📊 إحصائيات المتجر الحية</h3>
+            <span style="font-size:10px; color:#10B981; font-weight:800;">تحديث فوري</span>
+          </div>
+          <div class="analytics-grid">
+            <div class="stat-tile">
+              <div class="stat-val">${analytics.storyViews}</div>
+              <div class="stat-lbl">مشاهدات القصص</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val">${analytics.cardClicks}</div>
+              <div class="stat-lbl">نقرات الخريطة والبطاقة</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val">${analytics.ordersCount}</div>
+              <div class="stat-lbl">الطلبات المنفذة</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val">${engagementRate}%</div>
+              <div class="stat-lbl">معدل التفاعل (${usedCount}/${tier.maxProducts})</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="font-size:13px; font-weight:900;">🔔 بث إشعار فوري للمتابعين</h3>
+            <span style="font-size:10px; color:#FFFC00; font-weight:800;">أُرسل: ${analytics.followerBroadcasts}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input id="broadcast-msg-input" type="text" placeholder="اكتب تنبيهاً فورياً لمتابعيك (مثال: دفعة جديدة من الكيك الآن)" class="dark-input" style="font-size:11px; padding:8px 10px;">
+            <button type="button" onclick="broadcastInstantFollowerNotification()" class="btn-primary-yellow" style="padding:8px 11px; font-size:11px; flex-shrink:0;">إرسال</button>
+          </div>
+        </div>
+
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="font-size:13px; font-weight:900;">🎟️ كوبونات الخصم</h3>
+            <span style="font-size:10px; color:#94A3B8; font-weight:800;">تُطبّق داخل السلة</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input id="new-coupon-code" type="text" placeholder="الكود (مثال: VIP20)" class="dark-input" style="font-size:11px; padding:7px 9px; text-transform:uppercase;">
+            <input id="new-coupon-pct" type="number" min="5" max="70" value="20" class="dark-input" style="width:68px; font-size:11px; padding:7px; text-align:center;">
+            <button type="button" onclick="createStoreCoupon()" class="btn-primary-emerald" style="padding:7px 10px; font-size:11px; flex-shrink:0;">+ كود</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${currentAccount.coupons.map(c => `
+              <div class="coupon-chip-row">
+                <div>
+                  <span style="font-size:11.5px; font-weight:900; color:#FFFC00;">${c.code}</span>
+                  <span style="font-size:10.5px; color:#CBD5E1; margin-right:6px;">خصم ${c.discountPercent}%</span>
+                </div>
+                <button type="button" onclick="toggleStoreCoupon('${c.id}')" style="padding:3px 9px; border-radius:999px; border:none; font-size:10px; font-weight:800; cursor:pointer; background:${c.active ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.08)'}; color:${c.active ? '#34D399' : '#94A3B8'};">
+                  ${c.active ? 'مفعّل ✓' : 'متوقف'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:9px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="font-size:13.5px; font-weight:900;">متجري ومنتجاتي (${usedCount}/${tier.maxProducts})</h3>
+            <button onclick="switchTab('map'); focusFamilyCard('${currentAccount.familyId}')" style="background:none; border:none; color:#FFFC00; font-size:11px; font-weight:800; cursor:pointer;">معاينة على الخريطة ←</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            ${sortedAccountProds.map(p => `
+              <div style="background:#0D0F14; border:1px solid ${p.pinned ? 'rgba(255,252,0,0.35)' : 'rgba(255,255,255,0.09)'}; border-radius:12px; padding:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                  <img src="${p.image}" onerror="this.src='https://placehold.co/100x100/171a21/ffffff?text=منتج'" style="width:40px; height:40px; border-radius:9px; object-fit:cover; flex-shrink:0;">
+                  <div style="min-width:0;">
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                      <span style="font-size:12px; font-weight:800;">${p.name}</span>
+                      ${p.pinned ? '<span class="pinned-pill">مثبّت ★</span>' : ''}
+                    </div>
+                    <div style="font-size:11px; font-weight:900; color:#FFFC00;">${p.price} ر.س</div>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                  <button onclick="togglePinProduct('${p.id}')" style="background:${p.pinned ? 'rgba(255,252,0,0.18)' : 'rgba(255,255,255,0.07)'}; border:1px solid ${p.pinned ? 'rgba(255,252,0,0.5)' : 'rgba(255,255,255,0.12)'}; color:${p.pinned ? '#FFFC00' : '#CBD5E1'}; font-size:10px; font-weight:800; padding:4px 7px; border-radius:8px; cursor:pointer;">
+                    ${p.pinned ? 'إلغاء التثبيت' : (canUseAdvancedFeatures ? 'تثبيت ★' : 'ترقية ★')}
+                  </button>
+                  <button onclick="deleteMyProduct('${p.id}')" style="background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.3); color:#FCA5A5; font-size:10px; font-weight:800; padding:4px 8px; border-radius:8px; cursor:pointer;">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="panel-box" style="display:flex; flex-direction:column; gap:9px;">
+          <div>
+            <h3 style="font-size:13.5px; font-weight:900;">باقات الاشتراك للأسر المنتجة</h3>
+            <p style="font-size:10.5px; color:#94A3B8; margin-top:2px;">اختر الباقة المناسبة لزيادة عدد منتجاتك ومضاعفة ظهورك على الخريطة</p>
+          </div>
+
+          ${Object.values(SUBSCRIPTION_TIERS).map(t => {
+            const isCurrent = currentAccount.tierId === t.id;
+            const isBronze = t.id === 'bronze';
+            return `
+              <div class="tier-card ${isCurrent ? 'active-tier' : ''} ${isBronze ? 'bronze-tier' : ''}">
+                ${t.id === 'premium' ? `<span class="tier-popular-tag">${t.badge}</span>` : ''}
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <div style="font-size:13.5px; font-weight:900; color:${isBronze ? '#FFFC00' : '#fff'};">${t.name}</div>
+                    <div style="font-size:10.5px; color:#10B981; font-weight:800;">حتى ${t.maxProducts} منتجات</div>
+                  </div>
+                  <div style="font-size:12.5px; font-weight:900; color:#FFFC00;">${t.priceLabel}</div>
+                </div>
+                <ul class="tier-features-list">
+                  ${t.features.map(f => `<li>✓ ${f}</li>`).join('')}
+                </ul>
+                <button
+                  onclick="selectSubscriptionTier('${t.id}')"
+                  class="${isCurrent ? 'btn-primary-emerald' : 'btn-primary-yellow'}"
+                  style="width:100%; margin-top:2px;"
+                >
+                  ${isCurrent ? 'باقتك الحالية المفعّلة ✓' : `الترقية إلى ${t.name}`}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderRegisterFormHTML() {
+      const pdfAttached = Boolean(pendingPdfDoc);
+      return `
+        <form onsubmit="handleFamilyRegistration(event)" style="display:flex; flex-direction:column; gap:9px;">
+          <div class="field-group">
+            <label class="field-label">اسم المتجر / الأسرة المنتجة *</label>
+            <input id="reg-store-name" type="text" required placeholder="مثال: مطبخ أم سعود للأكلات الشعبية" class="dark-input">
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field-group">
+              <label class="field-label">التصنيف *</label>
+              <select id="reg-category" class="dark-input">
+                <option value="food">أكلات بيتية</option>
+                <option value="sweets">حلويات وقهوة</option>
+                <option value="crafts">حِرف وتطريز</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">المدينة / الحي *</label>
+              <input id="reg-district" type="text" required placeholder="مثال: الرياض - الياسمين" class="dark-input">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">رقم الجوال / واتساب *</label>
+            <input id="reg-phone" type="tel" required placeholder="05XXXXXXXX" class="dark-input">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">إرفاق وثيقة الأسر المنتجة (PDF فقط) *</label>
+            <label class="pdf-drop-box ${pdfAttached ? 'attached' : ''}">
+              <span style="font-size:19px;">${pdfAttached ? '✅' : '📄'}</span>
+              <span style="font-size:11.5px; font-weight:900; color:${pdfAttached ? '#34D399' : '#FFFC00'};">
+                ${pdfAttached ? `تم إرفاق: ${pendingPdfDoc.name}` : 'اضغط لرفع وثيقة الأسر المنتجة (PDF)'}
+              </span>
+              <span style="font-size:10px; color:#94A3B8; line-height:1.5;">
+                ${pdfAttached ? `الحجم: ${pendingPdfDoc.sizeKb} كيلوبايت • جاهز للتوثيق` : 'إلزامي للحصول على شارة بائع موثق ✓ — إذا لم تتوفر لديك، يمكنك '}
+                ${!pdfAttached ? `<a href="https://www.sdb.gov.sa/ar/electronic-services/productive-family-certificate" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:#10B981; font-weight:800; text-decoration:underline;">إصدار وثيقة</a>` : ''}
+              </span>
+              <input id="reg-pdf-input" type="file" accept="application/pdf" onchange="handlePdfUpload(event)" style="display:none;">
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary-emerald" style="padding:11px; margin-top:3px;">
+            إكمال التسجيل وتفعيل شارة بائع موثق ✓
+          </button>
+        </form>
+      `;
+    }
+
+    function renderLoginFormHTML() {
+      return `
+        <form onsubmit="handleFamilyLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field-group">
+            <label class="field-label">رقم الجوال المسجّل *</label>
+            <input id="login-phone" type="tel" required placeholder="05XXXXXXXX" class="dark-input">
+          </div>
+          <div class="field-group">
+            <label class="field-label">كلمة المرور *</label>
+            <input id="login-password" type="password" required placeholder="••••••••" class="dark-input">
+          </div>
+          <button type="submit" class="btn-primary-yellow" style="padding:11px; margin-top:3px;">
+            دخول إلى لوحة متجري
+          </button>
+        </form>
+      `;
+    }
+
+    function setAuthPortalMode(mode) {
+      authPortalMode = mode;
+      renderProfileView();
+    }
+
+    function handlePdfUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        showToast('يرجى إرفاق وثيقة الأسر المنتجة بصيغة PDF فقط');
+        e.target.value = '';
+        return;
+      }
+      pendingPdfDoc = {
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024))
+      };
+      renderProfileView();
+      showToast('تم إرفاق وثيقة PDF بنجاح');
+    }
+
+    function handleFamilyRegistration(e) {
+      e.preventDefault();
+      if (!pendingPdfDoc) {
+        showToast('إرفاق وثيقة الأسر المنتجة بصيغة PDF إلزامي لإتمام التسجيل');
+        return;
+      }
+
+      const storeName = document.getElementById('reg-store-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const category = document.getElementById('reg-category').value;
+      const district = document.getElementById('reg-district').value.trim();
+
+      const catLabels = { food: 'أكلات بيتية', sweets: 'حلويات وقهوة', crafts: 'حِرف وتطريز' };
+
+      currentAccount = {
+        familyId: 'fam-user-' + Date.now(),
+        storeName,
+        phone,
+        category,
+        categoryLabel: catLabels[category] || 'أكلات بيتية',
+        district,
+        verified: true,
+        tierId: 'free',
+        pdfFileName: pendingPdfDoc.name,
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80',
+        products: [
+          {
+            id: 'up-init-1',
+            name: 'طبق اليوم الخاص',
+            price: 28,
+            image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&q=80',
+            pinned: false
+          }
+        ],
+        stories: [
+          {
+            id: 'st-init-' + Date.now(),
+            media: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
+            caption: `تم توثيق ${storeName} بنجاح ✓ أهلاً بطلباتكم`,
+            timeAgo: 'الآن',
+            productId: 'up-init-1'
+          }
+        ],
+        analytics: {
+          storyViews: 14,
+          cardClicks: 6,
+          ordersCount: 0,
+          followerBroadcasts: 0
+        },
+        coupons: [
+          { id: 'cpn-default', code: 'OSAR15', discountPercent: 15, active: true }
+        ]
+      };
+
+      pendingPdfDoc = null;
+      saveFamilyAccount();
+      syncRegisteredFamilyToMap();
+      activeFloatingFamilyIds = [currentAccount.familyId, 'fam-bait'];
+      showFloatingCards = true;
+      renderStoriesRail();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      renderProfileView();
+      showToast(`تم تسجيل ${storeName} ومنح شارة بائع موثق ✓`);
+    }
+
+    function handleFamilyLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value.trim();
+      if (!phone) {
+        showToast('يرجى إدخال رقم الجوال');
+        return;
+      }
+
+      if (currentAccount && currentAccount.phone === phone) {
+        ensureAccountStoreFields(currentAccount);
+        syncRegisteredFamilyToMap();
+        renderStoriesRail();
+        syncMapPinsAndCards();
+        renderHomeFamilies();
+        renderProfileView();
+        showToast(`مرحباً بعودتك إلى ${currentAccount.storeName}`);
+        return;
+      }
+
+      currentAccount = {
+        familyId: 'fam-user-' + Date.now(),
+        storeName: 'متجر الأسرة الموثقة',
+        phone,
+        category: 'food',
+        categoryLabel: 'أكلات بيتية',
+        district: 'الحي القريب',
+        verified: true,
+        tierId: 'free',
+        pdfFileName: 'productive-family-certificate.pdf',
+        avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80',
+        products: [
+          {
+            id: 'up-login-1',
+            name: 'وجبة بيتية مميزة',
+            price: 30,
+            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&q=80',
+            pinned: false
+          }
+        ],
+        stories: [],
+        analytics: {
+          storyViews: 14,
+          cardClicks: 6,
+          ordersCount: 0,
+          followerBroadcasts: 0
+        },
+        coupons: [
+          { id: 'cpn-default', code: 'OSAR15', discountPercent: 15, active: true }
+        ]
+      };
+
+      saveFamilyAccount();
+      syncRegisteredFamilyToMap();
+      renderStoriesRail();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      renderProfileView();
+      showToast('تم تسجيل الدخول إلى متجرك الموثق ✓');
+    }
+
+    function logoutFamilyAccount() {
+      if (currentAccount) {
+        familiesData = familiesData.filter(f => f.id !== currentAccount.familyId);
+        activeFloatingFamilyIds = activeFloatingFamilyIds.filter(id => id !== currentAccount.familyId);
+        if (activeFloatingFamilyIds.length === 0) {
+          activeFloatingFamilyIds = ['fam-warda', 'fam-bait'];
+        }
+      }
+      currentAccount = null;
+      pendingPdfDoc = null;
+      saveFamilyAccount();
+      renderStoriesRail();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      renderProfileView();
+      showToast('تم تسجيل الخروج من حساب المتجر');
+    }
+
+    function createStoreCoupon() {
+      if (!currentAccount) return;
+      ensureAccountStoreFields(currentAccount);
+      const codeEl = document.getElementById('new-coupon-code');
+      const pctEl = document.getElementById('new-coupon-pct');
+      const code = (codeEl ? codeEl.value : '').trim().toUpperCase().replace(/\s+/g, '');
+      const pct = Math.max(5, Math.min(70, Number(pctEl ? pctEl.value : 15) || 15));
+      if (!code) {
+        showToast('أدخل رمز الكوبون أولاً');
+        return;
+      }
+      currentAccount.coupons.unshift({
+        id: 'cpn-' + Date.now(),
+        code,
+        discountPercent: pct,
+        active: true
+      });
+      if (codeEl) codeEl.value = '';
+      saveFamilyAccount();
+      renderProfileView();
+      showToast(`تم إنشاء كوبون ${code} بخصم ${pct}%`);
+    }
+
+    function toggleStoreCoupon(couponId) {
+      if (!currentAccount) return;
+      ensureAccountStoreFields(currentAccount);
+      const cp = currentAccount.coupons.find(c => c.id === couponId);
+      if (!cp) return;
+      cp.active = !cp.active;
+      saveFamilyAccount();
+      renderProfileView();
+      showToast(cp.active ? `تم تفعيل الكوبون ${cp.code}` : `تم إيقاف الكوبون ${cp.code}`);
+    }
+
+    function togglePinProduct(productId) {
+      if (!currentAccount) return;
+      ensureAccountStoreFields(currentAccount);
+      const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
+      if (!tier.maxPinned || tier.maxPinned <= 0) {
+        showToast('تثبيت المنتجات متاح في الباقة المميزة والبرونزية');
+        return;
+      }
+      const prod = currentAccount.products.find(p => p.id === productId);
+      if (!prod) return;
+      if (!prod.pinned) {
+        const currentPinnedCount = currentAccount.products.filter(p => p.pinned).length;
+        if (currentPinnedCount >= tier.maxPinned) {
+          showToast(`يمكنك تثبيت حتى ${tier.maxPinned} منتجات فقط`);
+          return;
+        }
+        prod.pinned = true;
+      } else {
+        prod.pinned = false;
+      }
+      saveFamilyAccount();
+      syncRegisteredFamilyToMap();
+      renderProfileView();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      showToast(prod.pinned ? `تم تثبيت "${prod.name}" في المقدمة ★` : `تم إلغاء تثبيت "${prod.name}"`);
+    }
+
+    function selectSubscriptionTier(tierId) {
+      if (!currentAccount || !SUBSCRIPTION_TIERS[tierId]) return;
+      ensureAccountStoreFields(currentAccount);
+      currentAccount.tierId = tierId;
+      const maxPinned = SUBSCRIPTION_TIERS[tierId].maxPinned || 0;
+      let pinnedSeen = 0;
+      currentAccount.products = currentAccount.products.map(p => {
+        if (p.pinned && pinnedSeen < maxPinned) {
+          pinnedSeen++;
+          return { ...p, pinned: true };
+        }
+        return { ...p, pinned: false };
+      });
+      saveFamilyAccount();
+      syncRegisteredFamilyToMap();
+      renderStoriesRail();
+      syncMapPinsAndCards();
+      renderProfileView();
+      showToast(`تم تفعيل ${SUBSCRIPTION_TIERS[tierId].name} بنجاح!`);
+    }
+
+    function openAddProductModal() {
+      if (!currentAccount) {
+        switchTab('profile');
+        showToast('يرجى تسجيل متجرك أولاً من حسابي');
+        return;
+      }
+      const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
+      if (currentAccount.products.length >= tier.maxProducts) {
+        showToast(`وصلت للحد الأقصى (${tier.maxProducts} منتجات) — اختر باقة أعلى لإضافة المزيد`);
+        return;
+      }
+      pendingNewProductImg = null;
+      document.getElementById('new-prod-img-label').textContent = '📷 إرفاق صورة للمنتج (اختياري)';
+      document.getElementById('modal-tier-quota-hint').textContent = `المتاح في باقتك: ${currentAccount.products.length} من ${tier.maxProducts} منتجات`;
+      document.getElementById('add-product-modal').classList.add('open');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('add-product-modal').classList.remove('open');
+    }
+
+    function handleNewProductImage(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        pendingNewProductImg = ev.target.result;
+        document.getElementById('new-prod-img-label').textContent = `✅ تم اختيار الصورة: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitNewProduct(e) {
+      e.preventDefault();
+      if (!currentAccount) return;
+      const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
+      if (currentAccount.products.length >= tier.maxProducts) {
+        closeAddProductModal();
+        showToast(`وصلت للحد الأقصى (${tier.maxProducts} منتجات) في ${tier.name}`);
+        return;
+      }
+
+      const name = document.getElementById('new-prod-name').value.trim();
+      const price = Number(document.getElementById('new-prod-price').value) || 30;
+      const image = pendingNewProductImg || 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=300&q=80';
+
+      currentAccount.products.unshift({
+        id: 'up-' + Date.now(),
+        name,
+        price,
+        image
+      });
+
+      e.target.reset();
+      pendingNewProductImg = null;
+      closeAddProductModal();
+      saveFamilyAccount();
+      syncRegisteredFamilyToMap();
+      renderProfileView();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      showToast('تمت إضافة المنتج لمتجرك الموثق ✓');
+    }
+
+    function deleteMyProduct(productId) {
+      if (!currentAccount) return;
+      currentAccount.products = currentAccount.products.filter(p => p.id !== productId);
+      saveFamilyAccount();
+      syncRegisteredFamilyToMap();
+      renderProfileView();
+      syncMapPinsAndCards();
+      renderHomeFamilies();
+      showToast('تم حذف المنتج من متجرك');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2400);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+
+    <!-- ==================== 7. عارض القصص بملء الشاشة (على طريقة سناب شات) ==================== -->
+    <div id="stories-viewer" class="fullscreen-modal sv" role="dialog" aria-modal="true" aria-label="عرض القصص">
+      <div id="sv-stage" class="sv-stage" aria-live="polite">
+        <div id="sv-media" class="sv-media"></div>
+        <div class="sv-shade-top" aria-hidden="true"></div>
+        <div class="sv-shade-bottom" aria-hidden="true"></div>
+        <div id="sv-paused" class="sv-paused" aria-hidden="true">❚❚</div>
+        <div id="sv-bursts" class="sv-bursts" aria-hidden="true"></div>
+      </div>
+
+      <div class="sv-top">
+        <div id="sv-bars" class="sv-bars" aria-hidden="true"></div>
+        <div class="sv-head">
+          <button id="sv-store" class="sv-store" onclick="svOpenStore()" aria-label="فتح المتجر">
+            <span id="sv-avatar" class="sv-avatar"></span>
+            <span class="sv-who"><b id="sv-name"></b><small id="sv-meta"></small></span>
+          </button>
+          <button id="sv-follow" class="sv-follow" onclick="svFollow()" aria-pressed="false">+ متابعة</button>
+          <button id="sv-pause-btn" class="sv-icon" onclick="toggleStoryPause()" aria-label="إيقاف مؤقت">❚❚</button>
+          <button id="sv-cart" class="sv-icon" onclick="svOpenCart()" aria-label="السلة">🛒<span id="sv-cart-count" class="sv-dot"></span></button>
+          <button id="sv-close" class="sv-icon" onclick="closeStoryViewer()" aria-label="إغلاق القصص">✕</button>
+        </div>
+      </div>
+
+      <div class="sv-foot">
+        <p id="sv-caption" class="sv-caption"></p>
+        <div id="sv-shop" class="sv-shop">
+          <button class="sv-swipe" onclick="openStorySheet()" aria-label="اسحب للأعلى لعرض المنتج"><span>︿</span>اسحب للأعلى للمنتج</button>
+          <div class="sv-shop-row">
+            <button id="sv-add" class="sv-btn add" onclick="svAddToCart()">🛒 أضف للسلة</button>
+            <button id="sv-wa" class="sv-btn wa" onclick="openStorySheet('order')">💬 اطلب واتساب</button>
+          </div>
+        </div>
+        <div class="sv-reply">
+          <div id="sv-reacts" class="sv-reacts" role="group" aria-label="تفاعل سريع"></div>
+          <form class="sv-reply-row" onsubmit="event.preventDefault(); svSendReply();">
+            <input id="sv-reply-input" type="text" maxlength="200" placeholder="رد على القصة…" aria-label="رد على القصة برسالة" onfocus="SV.typing=true" onblur="SV.typing=false">
+            <button id="sv-reply-send" class="sv-send" type="submit" aria-label="رد عبر واتساب">رد ↩</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ورقة المنتج السريعة (بدون مغادرة القصة) -->
+      <div id="sv-sheet" class="sv-sheet" role="dialog" aria-label="تفاصيل المنتج" aria-hidden="true">
+        <div class="sv-sheet-scrim" onclick="closeStorySheet()"></div>
+        <div id="sv-sheet-body" class="sv-sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. صانع القصص (كاميرا / معرض / خلفية ملونة + محرر) ==================== -->
+    <div id="live-camera-modal" class="fullscreen-modal sc" role="dialog" aria-modal="true" aria-label="قصة جديدة">
+      <div class="sc-top">
+        <button class="sv-icon" onclick="closeLiveCamera()" aria-label="إغلاق صانع القصص">✕</button>
+        <span id="sc-title" class="sc-title">قصة جديدة</span>
+        <button id="sc-flip" class="sv-icon" onclick="flipCamera()" aria-label="تبديل الكاميرا">⇄</button>
+      </div>
+
+      <div id="sc-stage" class="sc-stage">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <canvas id="camera-canvas" style="display:none;"></canvas>
+        <img id="camera-preview-img" src="" alt="" style="display:none;">
+        <div id="camera-fallback-box" class="sc-fallback" style="display:none;">
+          <div style="font-size:34px;">📸</div>
+          <b>الكاميرا غير متاحة هنا</b>
+          <p>ارفع صورة من جهازك، أو استخدم لقطة تجريبية، أو اكتب قصة على خلفية ملونة.</p>
+        </div>
+        <div id="sc-canvas" class="sc-canvas" hidden></div>
+      </div>
+
+      <div id="camera-capture-controls" class="sc-capture">
+        <label class="sc-round" aria-label="اختيار صورة من المعرض">🖼<input type="file" accept="image/*" onchange="handleCameraFallbackFile(event)" hidden></label>
+        <button onclick="captureCameraPhoto()" aria-label="التقاط صورة" class="sc-shutter"><span></span></button>
+        <button class="sc-round" onclick="useDemoCameraShot()" aria-label="لقطة تجريبية">✨</button>
+        <button class="sc-round" onclick="useColorBackground()" aria-label="خلفية ملونة">Aa</button>
+      </div>
+
+      <div id="camera-publish-controls" class="sc-tools" style="display:none;">
+        <div id="sc-guest" class="sc-guest" hidden>👋 النشر متاح للتجّار — سجّل متجرك مجاناً لتنشر قصصك وتبيع منها.</div>
+        <div id="sc-edit-tools" class="sc-edit-tools">
+          <div class="sc-row">
+            <input id="snap-caption-input" class="sc-input" type="text" maxlength="60" placeholder="اكتب نصاً على القصة…" oninput="scSet('text', this.value)">
+            <button id="sc-textbg" class="sc-chip" onclick="scSet('textBg', !SC.textBg)" aria-pressed="true">خلفية النص</button>
+          </div>
+          <div id="sc-colors" class="sc-colors" role="group" aria-label="لون النص"></div>
+          <div id="sc-stickers" class="sc-stickers" role="group" aria-label="ملصقات"></div>
+          <div class="sc-row">
+            <select id="sc-product" class="sc-input" onchange="scPickProduct(this.value)" aria-label="ربط القصة بمنتج"></select>
+          </div>
+          <div id="sc-newprod" class="sc-row" hidden>
+            <input id="snap-new-name" class="sc-input" type="text" maxlength="40" placeholder="اسم المنتج الجديد" oninput="scRender()">
+            <input id="snap-price-input" class="sc-input price" type="number" value="25" min="1" max="5000" aria-label="السعر" oninput="scRender()">
+          </div>
+          <input id="sc-caption" class="sc-input" type="text" maxlength="140" placeholder="وصف القصة (يظهر أسفلها)…">
+          <p class="sc-hint">اسحب النص والملصقات وملصق السعر لتحريكها • اضغط الملصق لحذفه</p>
+        </div>
+        <div class="sc-actions">
+          <button class="sc-btn ghost" onclick="retakeCameraPhoto()">↺ إعادة</button>
+          <button id="sc-preview-btn" class="sc-btn ghost" onclick="toggleStoryPreview()">👁 معاينة</button>
+          <button id="sc-publish" class="sc-btn go" onclick="publishCapturedStory()">نشر القصة</button>
+        </div>
+      </div>
+    </div>

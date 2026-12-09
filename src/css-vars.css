@@ -1,0 +1,49 @@
+    /* ==================== المتغيرات (ليلي افتراضي + نهاري) ==================== */
+    :root {
+      --bg-dark: #0D0F14;
+      --bg-page: #0D0F14;
+      --bg-inset: #0D0F14;
+      --bg-card: #171A21;
+      --bg-glass: rgba(23, 26, 33, 0.88);
+      --snap-yellow: #FFFC00;
+      --snap-emerald: #10B981;
+      --text-main: #FFFFFF;
+      --text-muted: #94A3B8;
+      --text-soft: #CBD5E1;
+      --text-soft2: #E2E8F0;
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --w: 255, 255, 255;
+      --card-rgb: 23, 26, 33;
+      --bg-rgb: 13, 15, 20;
+      --accent-text: #FFFC00;
+      --emerald-text: #6EE7B7;
+      --emerald-text2: #34D399;
+      --bronze-text: #FDE047;
+      --danger: #F87171;
+      --map-bg: #0D0F14;
+      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.85);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --bg-dark: #F4F6FA;
+      --bg-page: #DDE2EA;
+      --bg-inset: #EAEEF4;
+      --bg-card: #FFFFFF;
+      --bg-glass: rgba(255, 255, 255, 0.93);
+      --text-main: #0F172A;
+      --text-muted: #5B6B80;
+      --text-soft: #334155;
+      --text-soft2: #1E293B;
+      --border-glass: rgba(15, 23, 42, 0.16);
+      --w: 15, 23, 42;
+      --card-rgb: 255, 255, 255;
+      --bg-rgb: 244, 246, 250;
+      --accent-text: #92400E;
+      --emerald-text: #047857;
+      --emerald-text2: #047857;
+      --bronze-text: #B45309;
+      --danger: #DC2626;
+      --map-bg: #E6EBF2;
+      --shadow-card: 0 10px 24px rgba(15, 23, 42, 0.18);
+      color-scheme: light;
+    }
