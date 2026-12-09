@@ -44,7 +44,7 @@
       return `<div class="install-banner" id="install-banner" role="region" aria-label="تثبيت التطبيق">
         <img class="ib-icon" src="icons/icon-192.png" alt="" width="40" height="40">
         <div class="ib-txt"><b>ثبّت أسر شات على جوالك</b><span>يفتح كتطبيق من الشاشة الرئيسية، أسرع وبدون متصفح</span></div>
-        <button class="ib-btn" id="install-banner-btn" onclick="installApp()">${INSTALL_IC}<span>ثبّت التطبيق</span></button>
+        <button class="ib-btn" id="install-banner-btn" onclick="installApp()"><span>ثبّت التطبيق</span>${INSTALL_IC}</button>
         <button class="ib-x" onclick="dismissInstallBanner()" aria-label="إخفاء">✕</button>
       </div>`;
     }
@@ -53,7 +53,7 @@
       return `<div class="install-row" id="install-row">
         <img src="icons/icon-192.png" alt="" width="38" height="38">
         <div class="grow"><b>ثبّت التطبيق</b><div class="tiny muted">أضف أسر شات إلى الشاشة الرئيسية</div></div>
-        <button class="btn btn-yellow sm" id="install-row-btn" onclick="installApp()">${INSTALL_IC}<span>تثبيت</span></button>
+        <button class="btn btn-yellow sm" id="install-row-btn" onclick="installApp()"><span>تثبيت</span>${INSTALL_IC}</button>
       </div>`;
     }
     function refreshInstallUI() {
