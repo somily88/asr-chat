@@ -429,17 +429,23 @@
       m.read = !!row.read_at; m._readSynced = !!row.read_at;
       lsSet(cloudMsgKey(), MS); refreshMessagingUI();
     }
+    let convoReloadT = 0;
+    function scheduleConvoReload() { clearTimeout(convoReloadT); convoReloadT = setTimeout(() => { if (cloudOn()) cloudLoadConvos(); }, 400); }
     function subscribeUser() {
       if (cloudUserCh) sb.removeChannel(cloudUserCh);
       const uid = cloudUser.id;
       cloudUserCh = sb.channel('user-' + uid)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => onCloudMsgInsert(p.new))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, (p) => { window.__rtEvents = (window.__rtEvents || 0) + 1; scheduleConvoReload(); })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => { window.__rtEvents = (window.__rtEvents || 0) + 1; onCloudMsgInsert(p.new); })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, (p) => onCloudMsgUpdate(p.new))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` }, (p) => onCloudNotif(p.new))
         .subscribe((status) => { document.body.dataset.rt = status; });
       // احتياط عند انقطاع الاتصال اللحظي: تحديث دوري خفيف
       clearInterval(window.__asrPoll);
-      window.__asrPoll = setInterval(() => { if (cloudOn() && document.body.dataset.rt !== 'SUBSCRIBED' && !document.hidden) cloudLoadConvos(); }, 20000);
+      // احتياط دائم: لوحظ أن أحداث Realtime قد لا تصل أحياناً (خصوصاً لمحادثة جديدة) رغم حالة SUBSCRIBED،
+      // لذلك نحدّث المحادثات كل 6 ثوانٍ (أسرع عند فتح «الرسائل» أو محادثة) وكلما عادت الصفحة للواجهة.
+      window.__asrPoll = setInterval(() => { if (cloudOn() && !document.hidden) cloudLoadConvos(); }, 6000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && cloudOn()) cloudLoadConvos(); });
     }
 
     // ---------- الإشعارات من الخادم ----------
