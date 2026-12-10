@@ -17,26 +17,34 @@
             <span class="sv-who"><b id="sv-name"></b><small id="sv-meta"></small></span>
           </button>
           <button id="sv-follow" class="sv-follow" onclick="svFollow()" aria-pressed="false">+ متابعة</button>
-          <button id="sv-pause-btn" class="sv-icon" onclick="toggleStoryPause()" aria-label="إيقاف مؤقت">❚❚</button>
-          <button id="sv-cart" class="sv-icon" onclick="svOpenCart()" aria-label="السلة">🛒<span id="sv-cart-count" class="sv-dot"></span></button>
-          <button id="sv-close" class="sv-icon" onclick="closeStoryViewer()" aria-label="إغلاق القصص">✕</button>
+          <button id="sv-pause-btn" class="sv-icon sv-pause" onclick="toggleStoryPause()" aria-label="إيقاف مؤقت">❚❚</button>
+          <button id="sv-cart" class="sv-icon sv-cartbtn" onclick="svOpenCart()" aria-label="السلة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span id="sv-cart-count" class="sv-dot"></span></button>
+          <button id="sv-close" class="sv-icon sv-x" onclick="closeStoryViewer()" aria-label="إغلاق القصص"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
 
+      <button class="sv-hint prev" onclick="prevStorySlide()" aria-label="القصة السابقة"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span><small>السابقة</small></button>
+      <button class="sv-hint next" onclick="nextStorySlide()" aria-label="القصة التالية"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></span><small>التالية</small></button>
+
       <div class="sv-foot">
         <p id="sv-caption" class="sv-caption"></p>
-        <div id="sv-shop" class="sv-shop">
-          <button class="sv-swipe" onclick="openStorySheet()" aria-label="اسحب للأعلى لعرض المنتج"><span>︿</span>اسحب للأعلى للمنتج</button>
-          <div class="sv-shop-row">
-            <button id="sv-add" class="sv-btn add" onclick="svAddToCart()">🛒 أضف للسلة</button>
-            <button id="sv-wa" class="sv-btn wa" onclick="openStorySheet('order')">💬 اطلب واتساب</button>
+        <div id="sv-shop" class="sv-shop sv-pcard">
+          <div class="svp-row" onclick="openStorySheet()" role="button" tabindex="0" aria-label="تفاصيل المنتج المرتبط بالقصة">
+            <img id="svp-img" class="svp-img" src="" alt="">
+            <div class="svp-txt"><small>منتج مرتبط بالقصة</small><b id="svp-name" class="h"></b><span id="svp-sub"></span></div>
+            <div class="svp-price"><b id="svp-price" class="h"></b><small>ر.س</small></div>
+          </div>
+          <div class="svp-act">
+            <div id="svp-bar" class="svp-bar"></div>
+            <button id="sv-add" class="sv-btn add" onclick="svAddToCart()" aria-label="أضف للسلة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></button>
+            <button id="sv-wa" class="sv-btn wa" onclick="openStorySheet('order')"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> اطلب عبر واتساب</button>
           </div>
         </div>
         <div class="sv-reply">
           <div id="sv-reacts" class="sv-reacts" role="group" aria-label="تفاعل سريع"></div>
           <form class="sv-reply-row" onsubmit="event.preventDefault(); svSendReply();">
-            <input id="sv-reply-input" type="text" maxlength="200" placeholder="رد على القصة…" aria-label="رد على القصة برسالة" onfocus="SV.typing=true" onblur="SV.typing=false">
-            <button id="sv-reply-send" class="sv-send" type="submit" aria-label="رد عبر واتساب">رد ↩</button>
+            <label class="sv-reply-field"><input id="sv-reply-input" type="text" maxlength="200" placeholder="ردّ على القصة…" aria-label="رد على القصة برسالة" onfocus="SV.typing=true; this.closest('.sv-reply').classList.add('typing')" onblur="SV.typing=false; setTimeout(()=>this.closest('.sv-reply').classList.remove('typing'),200)"><small>يصل إلى الرسائل</small></label>
+            <button id="sv-reply-send" class="sv-send" type="submit" aria-label="أرسل الرد إلى الرسائل"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
           </form>
         </div>
       </div>
@@ -48,56 +56,11 @@
       </div>
     </div>
 
-    <!-- ==================== 8. صانع القصص (كاميرا / معرض / خلفية ملونة + محرر) ==================== -->
-    <div id="live-camera-modal" class="fullscreen-modal sc" role="dialog" aria-modal="true" aria-label="قصة جديدة">
-      <div class="sc-top">
-        <button class="sv-icon" onclick="closeLiveCamera()" aria-label="إغلاق صانع القصص">✕</button>
-        <span id="sc-title" class="sc-title">قصة جديدة</span>
-        <button id="sc-flip" class="sv-icon" onclick="flipCamera()" aria-label="تبديل الكاميرا">⇄</button>
-      </div>
-
-      <div id="sc-stage" class="sc-stage">
-        <video id="camera-video" autoplay playsinline muted></video>
-        <canvas id="camera-canvas" style="display:none;"></canvas>
-        <img id="camera-preview-img" src="" alt="" style="display:none;">
-        <div id="camera-fallback-box" class="sc-fallback" style="display:none;">
-          <div style="font-size:34px;">📸</div>
-          <b>الكاميرا غير متاحة هنا</b>
-          <p>ارفع صورة من جهازك، أو استخدم لقطة تجريبية، أو اكتب قصة على خلفية ملونة.</p>
-        </div>
-        <div id="sc-canvas" class="sc-canvas" hidden></div>
-      </div>
-
-      <div id="camera-capture-controls" class="sc-capture">
-        <label class="sc-round" aria-label="اختيار صورة من المعرض">🖼<input type="file" accept="image/*" onchange="handleCameraFallbackFile(event)" hidden></label>
-        <button onclick="captureCameraPhoto()" aria-label="التقاط صورة" class="sc-shutter"><span></span></button>
-        <button class="sc-round" onclick="useDemoCameraShot()" aria-label="لقطة تجريبية">✨</button>
-        <button class="sc-round" onclick="useColorBackground()" aria-label="خلفية ملونة">Aa</button>
-      </div>
-
-      <div id="camera-publish-controls" class="sc-tools" style="display:none;">
-        <div id="sc-guest" class="sc-guest" hidden>👋 النشر متاح للتجّار — سجّل متجرك مجاناً لتنشر قصصك وتبيع منها.</div>
-        <div id="sc-edit-tools" class="sc-edit-tools">
-          <div class="sc-row">
-            <input id="snap-caption-input" class="sc-input" type="text" maxlength="60" placeholder="اكتب نصاً على القصة…" oninput="scSet('text', this.value)">
-            <button id="sc-textbg" class="sc-chip" onclick="scSet('textBg', !SC.textBg)" aria-pressed="true">خلفية النص</button>
-          </div>
-          <div id="sc-colors" class="sc-colors" role="group" aria-label="لون النص"></div>
-          <div id="sc-stickers" class="sc-stickers" role="group" aria-label="ملصقات"></div>
-          <div class="sc-row">
-            <select id="sc-product" class="sc-input" onchange="scPickProduct(this.value)" aria-label="ربط القصة بمنتج"></select>
-          </div>
-          <div id="sc-newprod" class="sc-row" hidden>
-            <input id="snap-new-name" class="sc-input" type="text" maxlength="40" placeholder="اسم المنتج الجديد" oninput="scRender()">
-            <input id="snap-price-input" class="sc-input price" type="number" value="25" min="1" max="5000" aria-label="السعر" oninput="scRender()">
-          </div>
-          <input id="sc-caption" class="sc-input" type="text" maxlength="140" placeholder="وصف القصة (يظهر أسفلها)…">
-          <p class="sc-hint">اسحب النص والملصقات وملصق السعر لتحريكها • اضغط الملصق لحذفه</p>
-        </div>
-        <div class="sc-actions">
-          <button class="sc-btn ghost" onclick="retakeCameraPhoto()">↺ إعادة</button>
-          <button id="sc-preview-btn" class="sc-btn ghost" onclick="toggleStoryPreview()">👁 معاينة</button>
-          <button id="sc-publish" class="sc-btn go" onclick="publishCapturedStory()">نشر القصة</button>
-        </div>
+    <!-- ==================== 8. «قصة جديدة» للتاجر (صورة + نص + ربط منتج + كمية + وقت الجاهزية) ==================== -->
+    <div id="live-camera-modal" class="fullscreen-modal d1-add" role="dialog" aria-modal="true" aria-label="قصة جديدة">
+      <div id="as-body" class="as-body"></div>
+      <div class="as-bar">
+        <button class="as-draft-btn" onclick="saveStoryDraft()">حفظ مسودة</button>
+        <button id="sc-publish" class="as-publish" onclick="publishCapturedStory()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> نشر القصة</button>
       </div>
     </div>

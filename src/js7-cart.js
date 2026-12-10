@@ -2,32 +2,44 @@
     // ==================================================================
     //  السلة، الكوبونات، الطلب (تطبيق / واتساب)، تتبع الطلبات، الإشعارات
     // ==================================================================
-    let couponMsg = null; // { ok, text }
 
-    function addToCart(familyId, productId, qty = 1, note = '', replace = false) {
+    const newLid = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function addToCart(familyId, productId, qty = 1, note = '', replace = false, opts) {
       const fam = getFam(familyId), prod = fam?.products.find((p) => p.id === productId);
       if (!fam || !prod) return false;
       if (fam.paused) { showToast('هذه الأسرة لا تستقبل طلبات حالياً', 'err'); return false; }
       if (prod.available === false) { showToast('هذا المنتج غير متوفر حالياً', 'err'); return false; }
-      const ex = S.cart.find((i) => i.productId === productId && i.familyId === familyId);
+      const chk = checkSel(prod, opts || defaultSel(prod));
+      if (chk.problem) { showToast(chk.problem, 'err'); return false; }
+      const sel = chk.sel, key = optKeyOf(sel), txt = optText(prod, sel), price = optPrice(prod, sel);
+      const ex = S.cart.find((i) => i.productId === productId && i.familyId === familyId && (i.optKey || '') === key);
       if (ex) {
         ex.qty = clamp(replace ? qty : ex.qty + qty, 1, 20);
         if (replace || note) ex.note = note;
-        Object.assign(ex, { name: prod.name, price: prod.price, image: prod.image || '', emoji: prod.emoji || '' });
+        Object.assign(ex, { name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', opts: sel, optKey: key, optText: txt, lid: ex.lid || newLid() });
       } else {
-        S.cart.push({ familyId, familyName: fam.name, productId, name: prod.name, price: prod.price, image: prod.image || '', emoji: prod.emoji || '', qty: clamp(qty, 1, 20), note: note || '' });
+        S.cart.push({ lid: newLid(), familyId, familyName: fam.name, productId, name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', qty: clamp(qty, 1, 20), note: note || '', opts: sel, optKey: key, optText: txt });
       }
       saveState(); updateCartUI();
       const st = openStatus(fam);
-      showToast(st.open ? `أُضيف "${prod.name}" إلى السلة` : `أُضيف "${prod.name}" — الأسرة مغلقة الآن (طلب مسبق)`);
+      const nm = txt ? `${prod.name} (${txt})` : prod.name;
+      showToast(st.open ? `أُضيف "${nm}" إلى السلة` : `أُضيف "${nm}" — الأسرة مغلقة الآن (طلب مسبق)`);
       return true;
     }
 
     function cartLines() {
       return S.cart.map((item) => {
+        if (!item.lid) item.lid = newLid();
         const fam = getFam(item.familyId), prod = fam?.products.find((p) => p.id === item.productId);
-        const unavailable = !fam || !prod || prod.available === false || fam.paused;
-        return { item, fam, prod, unavailable, price: prod ? prod.price : item.price };
+        let unavailable = !fam || !prod || prod.available === false || fam.paused, reason = '';
+        let price = item.price;
+        if (prod && !unavailable) {
+          const chk = checkSel(prod, item.opts || defaultSel(prod));
+          if (chk.problem) { unavailable = true; reason = chk.problem; }
+          price = optPrice(prod, item.opts ? chk.sel : defaultSel(prod));
+          item.optText = optText(prod, item.opts || {});
+        }
+        return { item, fam, prod, unavailable, reason, price };
       });
     }
 
@@ -46,30 +58,66 @@
     function clearCart() {
       askConfirm('سيتم حذف جميع المنتجات من السلة.', 'إفراغ السلة').then((ok) => {
         if (!ok) return;
-        S.cart = []; S.coupon = ''; couponMsg = null; saveState(); updateCartUI(); if (famModal.id) renderFamily(true);
+        S.cart = []; S.famCoupons = {}; saveState(); updateCartUI(); if (famModal.id) renderFamily(true);
       });
     }
 
-    // ---------- الكوبونات ----------
-    function resolveCoupon(codeRaw, groupFamIds) {
-      const code = String(codeRaw || '').trim().toUpperCase();
-      if (!code) return { none: true };
+    // ---------- الكوبونات (لكل أسرة) ----------
+    // S.famCoupons[famId] = { code, kind: 'percent'|'fixed'|'freeShip', value, minOrder, scope: 'store'|'global', label }
+    const couponMsgs = {};
+    function couponDiscount(c, sub) {
+      if (!c) return 0;
+      if (c.kind === 'percent') return Math.round((sub * (Number(c.value) || 0)) / 100 * 100) / 100;
+      if (c.kind === 'fixed') return Math.min(Number(c.value) || 0, sub);
+      return 0;
+    }
+    const couponLabel = (c) => c.kind === 'percent' ? `خصم ${Number(c.value)}%` : c.kind === 'fixed' ? `خصم ${money(c.value)}` : 'توصيل مجاني';
+    // التحقق المحلي (وضع بدون خادم): نفس رسائل validate_coupon
+    function validateCouponLocal(fam, code, subtotal) {
+      const acc = (accounts || []).find((a) => a.familyId === fam.id);
+      const enabled = acc ? acc.couponsEnabled !== false : true;
+      const list = acc ? normStoreCoupons(acc.coupons) : (fam.coupons || []).map((c, i) => ({ id: 'seed-' + i, code: c.code, kind: 'percent', value: c.pct, active: true, uses: 0 }));
+      const c = list.find((x) => String(x.code).toUpperCase() === code);
+      if (!c) return { ok: false, error: 'الكود غير صحيح لهذا المتجر' };
+      if (!enabled) return { ok: false, error: 'الكوبونات متوقفة لدى هذا المتجر حالياً' };
+      if (!c.active) return { ok: false, error: 'هذا الكوبون متوقف حالياً' };
+      if (c.expiresAt && Date.parse(c.expiresAt) < Date.now()) return { ok: false, error: 'انتهت صلاحية هذا الكوبون' };
+      if (c.maxUses && (c.uses || 0) >= c.maxUses) return { ok: false, error: 'نفدت مرات استخدام هذا الكوبون' };
+      if (c.minOrder && subtotal < c.minOrder) return { ok: false, error: `الحد الأدنى للطلب ${money(c.minOrder)} لاستخدام هذا الكوبون` };
+      return { ok: true, code: c.code, kind: c.kind, value: c.value, min_order: c.minOrder || 0, discount: couponDiscount({ kind: c.kind, value: c.value }, subtotal) };
+    }
+    async function applyFamCoupon(famId, codeArg) {
+      const fam = getFam(famId);
+      if (!fam) return;
+      const input = $('cart-coupon-' + famId);
+      const code = String(codeArg ?? (input ? input.value : '')).trim().toUpperCase().replace(/\s+/g, '');
+      if (!code) { couponMsgs[famId] = { ok: false, text: 'اكتب كود الكوبون أولاً' }; renderCart(); return; }
+      const sub = cartLines().filter((l) => l.item.familyId === famId && !l.unavailable).reduce((n, l) => n + l.price * l.item.qty, 0);
+      let res;
       const g = GLOBAL_COUPONS[code];
       if (g) {
-        if (g.firstOnly && S.orders.some((o) => o.status !== 'cancelled')) return { error: 'كود الترحيب صالح لأول طلب فقط' };
-        return { coupon: { ...g } };
-      }
-      for (const f of familiesData) {
-        const c = (f.coupons || []).find((x) => String(x.code).toUpperCase() === code);
-        if (c) {
-          if (!groupFamIds.includes(f.id)) return { error: `هذا الكود خاص بمتجر «${f.name}» ولا توجد منتجاته في سلتك` };
-          return { coupon: { code, pct: c.pct, famId: f.id, label: `خصم ${c.pct}% على منتجات ${f.name}` } };
-        }
-      }
-      return { error: 'الكود غير صحيح أو غير مفعّل' };
+        if (g.firstOnly && S.orders.some((o) => o.status !== 'cancelled')) res = { ok: false, error: 'كود الترحيب صالح لأول طلب فقط' };
+        else res = { ok: true, code, kind: g.freeShip ? 'freeShip' : 'percent', value: g.pct || 0, min_order: 0, scope: 'global' };
+      } else if (fam.cloud && typeof cloudAvailable === 'function' && cloudAvailable()) {
+        try {
+          const { data, error } = await sb.rpc('validate_coupon', { p_store_id: famId, p_code: code, p_subtotal: sub });
+          res = error ? { ok: false, error: 'تعذّر التحقق من الكوبون — حاول مرة أخرى' } : (data || { ok: false, error: 'الكود غير صحيح لهذا المتجر' });
+        } catch (e) { res = { ok: false, error: 'تعذّر التحقق من الكوبون — تحقق من الاتصال' }; }
+      } else res = validateCouponLocal(fam, code, sub);
+      if (res.ok) {
+        S.famCoupons[famId] = { code: res.code || code, kind: res.kind, value: Number(res.value) || 0, minOrder: Number(res.min_order) || 0, scope: res.scope || 'store' };
+        couponMsgs[famId] = { ok: true, text: `تم تطبيق ${couponLabel(S.famCoupons[famId])}` };
+        showToast(`تم تطبيق كوبون ${code} ✓`);
+      } else { delete S.famCoupons[famId]; couponMsgs[famId] = { ok: false, text: res.error || 'الكود غير صحيح' }; }
+      saveState(); renderCart();
     }
+    function removeFamCoupon(famId) { delete S.famCoupons[famId]; delete couponMsgs[famId]; saveState(); renderCart(); }
+    // توافق مع الواجهات القديمة
+    function applyCartCouponCode(code) { const f = S.cart[0]?.familyId; if (f) applyFamCoupon(f, code); }
+    function removeCoupon() { Object.keys(S.famCoupons).forEach((k) => delete S.famCoupons[k]); saveState(); renderCart(); }
 
     function computeTotals() {
+      S.famCoupons ||= {};
       const lines = cartLines().filter((l) => !l.unavailable);
       const groups = {};
       lines.forEach((l) => {
@@ -77,43 +125,30 @@
         g.lines.push(l); g.subtotal += l.price * l.item.qty;
       });
       const list = Object.values(groups);
-      const res = resolveCoupon(S.coupon, list.map((g) => g.fam.id));
-      const coupon = res.coupon || null;
       list.forEach((g) => {
-        const eligible = coupon && (!coupon.famId || coupon.famId === g.fam.id) ? g.subtotal : 0;
-        g.discount = coupon && coupon.pct ? Math.round((eligible * coupon.pct) / 100) : 0;
+        g.subtotal = Math.round(g.subtotal * 100) / 100;
+        const c = S.famCoupons[g.fam.id] || null;
+        g.coupon = c; g.couponError = '';
+        if (c && c.minOrder && g.subtotal < c.minOrder) { g.couponError = `الحد الأدنى للطلب ${money(c.minOrder)} لاستخدام الكوبون`; g.discount = 0; }
+        else g.discount = couponDiscount(c, g.subtotal);
         const afterDisc = g.subtotal - g.discount;
         const baseFee = g.fam.deliveryFee || 0;
         g.freeBy = null;
         g.mode = groupMode(g.fam);
         if (g.mode === 'delivery') {
-          if (coupon && coupon.freeShip) { g.delivery = 0; g.freeBy = 'coupon'; }
+          if (c && c.kind === 'freeShip') { g.delivery = 0; g.freeBy = 'coupon'; }
           else if (g.fam.freeFrom && afterDisc >= g.fam.freeFrom) { g.delivery = 0; g.freeBy = 'threshold'; }
           else g.delivery = baseFee;
         } else g.delivery = 0;
         g.minShort = g.mode === 'delivery' && g.fam.minOrder && g.subtotal < g.fam.minOrder ? g.fam.minOrder - g.subtotal : 0;
-        g.total = afterDisc + g.delivery;
+        g.total = Math.round((afterDisc + g.delivery) * 100) / 100;
       });
       return {
-        groups: list, coupon, couponError: res.error || null, hasCoupon: !res.none,
+        groups: list, coupon: null,
         subtotal: list.reduce((s, g) => s + g.subtotal, 0), discount: list.reduce((s, g) => s + g.discount, 0),
-        delivery: list.reduce((s, g) => s + g.delivery, 0), total: list.reduce((s, g) => s + g.total, 0)
+        delivery: list.reduce((s, g) => s + g.delivery, 0), total: Math.round(list.reduce((s, g) => s + g.total, 0) * 100) / 100
       };
     }
-
-    function applyCartCouponCode(codeArg) {
-      const input = $('cart-coupon-input');
-      const code = String(codeArg ?? (input ? input.value : '')).trim().toUpperCase();
-      if (!code) { couponMsg = { ok: false, text: 'اكتب كود الخصم أولاً' }; renderCart(); return; }
-      const ids = [...new Set(S.cart.map((i) => i.familyId))];
-      const res = resolveCoupon(code, ids);
-      if (res.coupon) {
-        S.coupon = code; couponMsg = { ok: true, text: `تم تطبيق ${res.coupon.label || res.coupon.code}` };
-        showToast(`تم تطبيق كوبون ${code}`);
-      } else couponMsg = { ok: false, text: res.error };
-      saveState(); renderCart();
-    }
-    function removeCoupon() { S.coupon = ''; couponMsg = null; saveState(); renderCart(); }
 
     // ---------- واجهة السلة ----------
     function updateCartUI() {
@@ -126,7 +161,6 @@
     }
 
     function openCartModal() {
-      if (!S.cart.length && S.orders.length === 0) couponMsg = null;
       renderCart();
       openModal('cart-modal', '.x-btn');
     }
@@ -143,103 +177,17 @@
       saveState(); renderCart();
     }
 
-    function renderCart() {
-      const body = $('cart-body');
-      if (!body) return;
-      if (!S.cart.length) {
-        body.innerHTML = `<div class="empty-state"><span class="ic">🛒</span><b>السلة فارغة حالياً</b><p>تصفح الأسر القريبة واضغط على أي منتج لإضافته إلى السلة.</p>
-          <button class="btn btn-emerald sm" onclick="closeCartModal(); closeFamily(); switchTab('home'); setHomeSeg('families')">تصفح الأسر</button></div>`;
-        return;
-      }
-      const T = computeTotals();
-      const lines = cartLines();
-      const unavail = lines.filter((l) => l.unavailable);
-      const byFam = {};
-      lines.forEach((l) => { (byFam[l.item.familyId] ||= []).push(l); });
-      const anyDelivery = T.groups.some((g) => g.mode === 'delivery');
-      const multi = T.groups.length > 1;
-
-      body.innerHTML = `
-        ${Object.entries(byFam).map(([fid, ls]) => {
-          const fam = ls[0].fam; const grp = T.groups.find((g) => g.fam.id === fid);
-          const mode = fam ? groupMode(fam) : 'pickup';
-          const hasDel = famHasDelivery(fam);
-          const grpUnavail = ls.some((l) => l.unavailable);
-          const blocked = grpUnavail || !grp || grp.minShort > 0;
-          return `<div class="cart-group">
-            <div class="row between">
-              <div class="row" style="gap:7px; min-width:0;">${fam ? imgAvatar(fam, 'img-sm', 'style="border-radius:50%;"') : ''}<div style="min-width:0;"><div class="bold ell" style="font-size:12px;">${esc(fam ? fam.name : ls[0].item.familyName)}</div>${fam ? openBadge(fam) : ''}</div></div>
-              ${grp ? `<span class="tiny muted">${mode === 'delivery' ? (grp.delivery === 0 ? '🛵 توصيل مجاني' : '🛵 توصيل ' + money(grp.delivery)) : '🏠 استلام'}</span>` : ''}
-            </div>
-            ${ls.map((l) => `
-              <div class="cart-line">
-                ${l.fam && l.prod ? imgProd(l.fam, l.prod, 'img-sq', '') : `<img class="img-sq" src="${esc(artUrl(l.item.emoji || '🍽️', l.item.productId))}" alt="">`}
-                <div class="grow">
-                  <div class="bold" style="font-size:12px;">${esc(l.item.name)}</div>
-                  ${l.item.note ? `<div class="note">📝 ${esc(l.item.note)}</div>` : ''}
-                  ${l.unavailable ? `<div class="err-text">غير متوفر حالياً — احذفه للمتابعة</div>` : `<div class="price" style="font-size:12px;">${money(l.price * l.item.qty)}</div>`}
-                </div>
-                <div class="row" style="gap:4px; flex-shrink:0;">
-                  <div class="stepper"><button aria-label="زيادة ${esc(l.item.name)}" onclick="changeCartQty('${l.item.productId}', 1, '${l.item.familyId}')">+</button><span class="q">${l.item.qty}</span><button aria-label="تقليل ${esc(l.item.name)}" onclick="changeCartQty('${l.item.productId}', -1, '${l.item.familyId}')">−</button></div>
-                  <button class="heart-btn" style="color:var(--danger);" aria-label="حذف ${esc(l.item.name)}" onclick="removeCartLine('${l.item.productId}', '${l.item.familyId}')">🗑</button>
-                </div>
-              </div>`).join('')}
-
-            ${hasDel ? `<div class="seg" style="grid-auto-columns:1fr;" role="radiogroup" aria-label="طريقة الاستلام من ${esc(fam ? fam.name : '')}">
-              <button class="mode-card ${mode === 'delivery' ? 'active' : ''}" role="radio" aria-checked="${mode === 'delivery'}" onclick="setFamMode('${fid}', 'delivery')">🛵 توصيل<small>رسوم ${money(fam.deliveryFee || 0)}${fam.freeFrom ? ' • مجاني فوق ' + money(fam.freeFrom) : ''}</small></button>
-              <button class="mode-card ${mode === 'pickup' ? 'active' : ''}" role="radio" aria-checked="${mode === 'pickup'}" onclick="setFamMode('${fid}', 'pickup')">🏠 استلام من الأسرة<small>بدون رسوم توصيل</small></button>
-            </div>` : `<div class="small muted" style="line-height:1.6;">🏠 هذا المتجر لا يوفر التوصيل — الاستلام من مقر الأسرة فقط${fam && fam.district ? ' (' + esc(fam.district) + ')' : ''}.</div>`}
-            ${grp && grp.minShort > 0 ? `<div class="err-text">⚠️ الحد الأدنى للتوصيل من هذه الأسرة ${money(grp.fam.minOrder)} — أضف ${money(grp.minShort)} أو اختر الاستلام.</div>` : ''}
-            ${mode === 'delivery' ? `<div class="field-group"><label class="field-label" for="cart-addr-${fid}">عنوان التوصيل <span class="req">*</span></label>
-              <input id="cart-addr-${fid}" class="dark-input cart-addr" type="text" maxlength="120" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى" value="${esc(S.customer.address || '')}" oninput="S.customer.address=this.value; saveState()"></div>` : ''}
-            ${grp ? `<div class="col" style="gap:3px; border-top:1px dashed rgba(var(--w),0.12); padding-top:6px;">
-              <div class="sum-row"><span>المجموع</span><span>${money(grp.subtotal)}</span></div>
-              ${grp.discount > 0 ? `<div class="sum-row disc"><span>خصم الكوبون (${esc(T.coupon.code)})</span><span>-${money(grp.discount)}</span></div>` : ''}
-              <div class="sum-row"><span>${mode === 'delivery' ? 'التوصيل' : 'الاستلام'}</span><span>${mode === 'delivery' ? (grp.delivery === 0 ? 'مجاني' : money(grp.delivery)) : 'مجاني'}</span></div>
-              <div class="sum-row total"><span>إجمالي هذا المتجر</span><span class="price">${money(grp.total)}</span></div>
-            </div>` : ''}
-            <button class="btn btn-wa block" ${blocked ? 'disabled' : ''} onclick="sendStoreOrder('${fid}')">💬 إرسال الطلب عبر واتساب</button>
-          </div>`;
-        }).join('')}
-
-        <div class="field-group"><label class="field-label" for="cart-name">اسمك (يظهر للأسرة)</label>
-          <input id="cart-name" class="dark-input" type="text" maxlength="30" autocomplete="name" placeholder="مثال: أبو محمد" value="${esc(S.customer.name || '')}" oninput="S.customer.name=this.value; saveState()"></div>
-        <div class="field-group"><label class="field-label" for="cart-note">ملاحظة على الطلب</label>
-          <textarea id="cart-note" class="dark-input" maxlength="200" placeholder="مثال: التسليم بعد صلاة المغرب" oninput="S.orderNote=this.value; saveState()">${esc(S.orderNote || '')}</textarea></div>
-
-        <div class="col" style="gap:6px;">
-          <div class="row">
-            <input id="cart-coupon-input" type="text" class="dark-input" aria-label="كود الخصم" placeholder="كود الخصم (مثال: OSAR15)" style="padding:7px 10px; font-size:11.5px; text-transform:uppercase;" value="${esc(S.coupon || '')}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCartCouponCode();}">
-            ${S.coupon && T.coupon ? `<button class="btn btn-ghost sm" onclick="removeCoupon()">إزالة</button>` : `<button class="btn btn-ghost sm" onclick="applyCartCouponCode()">تطبيق</button>`}
-          </div>
-          ${T.coupon ? `<div class="ok-text">✓ ${esc(T.coupon.label || T.coupon.code)}</div>` : ''}
-          ${!T.coupon && T.hasCoupon && T.couponError ? `<div class="err-text">${esc(T.couponError)}</div>` : ''}
-          ${couponMsg && !couponMsg.ok && !T.coupon ? `<div class="err-text">${esc(couponMsg.text)}</div>` : ''}
-          ${!T.coupon ? `<div class="row wrap" style="gap:5px;"><span class="tiny muted">جرّب:</span>${['OSAR15', 'WELCOME10', 'FREESHIP'].map((c) => `<button class="coupon-chip" onclick="applyCartCouponCode('${c}')">${c}</button>`).join('')}</div>` : ''}
-        </div>
-
-        ${multi ? `<div class="cart-group" style="gap:6px;">
-          <div class="sum-row"><span>المجموع الفرعي (كل المتاجر)</span><span>${money(T.subtotal)}</span></div>
-          ${T.discount > 0 ? `<div class="sum-row disc"><span>خصم الكوبون (${esc(T.coupon.code)}${T.coupon.pct ? ' -' + T.coupon.pct + '%' : ''})</span><span>-${money(T.discount)}</span></div>` : ''}
-          <div class="sum-row"><span>${anyDelivery ? 'التوصيل' : 'الاستلام'}</span><span>${anyDelivery ? (T.delivery === 0 ? 'مجاني' : money(T.delivery)) : 'مجاني'}</span></div>
-          <div class="sum-row total"><span>الإجمالي</span><span class="price">${money(T.total)}</span></div>
-          <div class="tiny muted">سلتك من ${T.groups.length} متاجر — أرسل كل متجر على حدة عبر واتساب.</div>
-        </div>` : ''}
-
-        ${unavail.length ? `<div class="err-text">احذف المنتجات غير المتوفرة لإتمام الطلب.</div>` : ''}
-        <button class="link-btn" style="color:var(--danger); align-self:center;" onclick="clearCart()">إفراغ السلة</button>`;
-    }
-
     // ---------- رسالة واتساب ----------
     function buildOrderMsg(o) {
-      const lines = o.items.map((i) => `• ${i.name} × ${i.qty} = ${money(i.price * i.qty)}${i.note ? `\n   ↳ ملاحظة: ${i.note}` : ''}`).join('\n');
+      const lines = o.items.map((i) => `• ${i.name}${i.optText ? ` (${i.optText})` : ''} × ${i.qty} = ${money(i.price * i.qty)}${i.note ? `\n   ↳ ملاحظة: ${i.note}` : ''}`).join('\n');
       const parts = [
         `السلام عليكم ورحمة الله 🌷`,
         `${o.customerName ? `أنا ${o.customerName}، ` : ''}لدي طلب جديد عبر تطبيق *أسر شات* (رقم الطلب ${o.id}):`,
         '', lines, '',
         `المجموع الفرعي: ${money(o.subtotal)}`
       ];
-      if (o.discount > 0) parts.push(`الخصم (${o.coupon}): -${money(o.discount)}`);
+      if (o.coupon && o.discount > 0) parts.push(`🎟️ كوبون ${o.coupon}: -${money(o.discount)}`);
+      else if (o.coupon) parts.push(`🎟️ كوبون ${o.coupon}: توصيل مجاني`);
       parts.push(o.mode === 'delivery' ? `التوصيل: ${o.delivery === 0 ? 'مجاني' : money(o.delivery)}` : 'الاستلام: من الأسرة (بدون رسوم)');
       parts.push(`*الإجمالي: ${money(o.total)}*`);
       parts.push(o.mode === 'delivery' ? `📍 العنوان: ${o.address}` : `🏠 طريقة الاستلام: من مقر الأسرة`);
@@ -249,7 +197,7 @@
     }
 
     // ---------- إتمام الطلب ----------
-    function sendStoreOrder(famId) {
+    async function sendStoreOrder(famId, keepOpen) {
       const T = computeTotals();
       const g = T.groups.find((x) => x.fam.id === famId);
       if (!g) {
@@ -264,26 +212,55 @@
         return;
       }
       const now = Date.now();
+      const useCoupon = g.coupon && !g.couponError && (g.discount > 0 || g.freeBy === 'coupon');
       const o = {
         id: newOrderId(), famId: g.fam.id, famName: g.fam.name, famPhone: g.fam.phone || '',
-        items: g.lines.map((l) => ({ productId: l.item.productId, name: l.item.name, price: l.price, qty: l.item.qty, note: l.item.note || '', image: l.prod?.image || '', emoji: l.prod?.emoji || '' })),
-        subtotal: g.subtotal, discount: g.discount, delivery: g.delivery, total: g.total,
-        coupon: T.coupon && g.discount > 0 ? T.coupon.code : (T.coupon && T.coupon.freeShip && g.freeBy === 'coupon' ? T.coupon.code : ''),
+        items: g.lines.map((l) => ({ productId: l.item.productId, name: l.item.name, optText: l.item.optText || '', opts: l.item.opts || {}, price: l.price, qty: l.item.qty, note: l.item.note || '', image: l.prod?.image || '', emoji: l.prod?.emoji || '' })),
+        subtotal: g.subtotal, discount: useCoupon ? g.discount : 0, delivery: g.delivery, total: g.total,
+        coupon: useCoupon ? g.coupon.code : '',
         mode: g.mode, address: g.mode === 'delivery' ? String(S.customer.address).trim() : '', customerName: (S.customer.name || '').trim(),
         note: (S.orderNote || '').trim(), status: 'new', createdAt: now, history: [{ s: 'new', ts: now }], manual: false, via: 'whatsapp'
       };
+      const url = () => waLink(o.famPhone, buildOrderMsg(o));
+      // كوبون متجر: يُحتسب الاستخدام عند الإرسال (مع فرض الحد الأقصى) قبل فتح واتساب
+      if (useCoupon && g.coupon.scope === 'store') {
+        let red;
+        if (g.fam.cloud && typeof cloudAvailable === 'function' && cloudAvailable()) {
+          const w = window.open('', '_blank');
+          try {
+            const { data, error } = await sb.rpc('redeem_coupon', { p_store_id: g.fam.id, p_code: g.coupon.code, p_subtotal: g.subtotal });
+            red = error ? { ok: false, error: 'تعذّر تأكيد الكوبون — حاول مرة أخرى' } : data;
+          } catch (e) { red = { ok: false, error: 'تعذّر تأكيد الكوبون — تحقق من الاتصال' }; }
+          if (!red || !red.ok) { try { w && w.close(); } catch (e) {} }
+          else if (w) { try { w.location.href = url(); } catch (e) { window.open(url(), '_blank', 'noopener'); } }
+          else window.open(url(), '_blank', 'noopener');
+        } else {
+          red = validateCouponLocal(g.fam, g.coupon.code, g.subtotal);
+          if (red.ok) {
+            const acc = (accounts || []).find((a) => a.familyId === g.fam.id);
+            const c = acc && normStoreCoupons(acc.coupons).find((x) => x.code.toUpperCase() === g.coupon.code.toUpperCase());
+            if (acc && c) { acc.coupons = normStoreCoupons(acc.coupons).map((x) => (x.id === c.id ? { ...x, uses: (x.uses || 0) + 1 } : x)); if (currentAccount && currentAccount.familyId === acc.familyId) currentAccount.coupons = acc.coupons; lsSet(KEY_ACCOUNTS, accounts); }
+            window.open(url(), '_blank', 'noopener');
+          }
+        }
+        if (!red || !red.ok) {
+          delete S.famCoupons[famId]; couponMsgs[famId] = { ok: false, text: (red && red.error) || 'تعذّر تطبيق الكوبون' };
+          S.orderSeq = Math.max(0, (S.orderSeq || 1) - 1);
+          saveState(); renderCart(); showToast(couponMsgs[famId].text, 'err');
+          return;
+        }
+      } else {
+        // افتح واتساب مباشرة (ضمن ضغطة المستخدم) مع الرسالة الجاهزة
+        window.open(url(), '_blank', 'noopener');
+      }
       recordOrder(o);
-
-      // افتح واتساب مباشرة (ضمن ضغطة المستخدم) مع الرسالة الجاهزة
-      window.open(waLink(o.famPhone, buildOrderMsg(o)), '_blank', 'noopener');
-
       S.cart = S.cart.filter((i) => i.familyId !== famId);
-      if (!S.cart.length) { S.coupon = ''; S.orderNote = ''; couponMsg = null; }
+      delete S.famCoupons[famId]; delete couponMsgs[famId];
+      if (!S.cart.length) { S.orderNote = ''; }
       saveState(); updateCartUI();
       if (!S.cart.length) { closeCartModal(); closeFamily(); }
       else renderCart();
-      renderOrderDone([o], 'whatsapp');
-      openModal('order-done-modal', '#od-track');
+      if (!keepOpen) { renderOrderDone([o], 'whatsapp'); openModal('order-done-modal', '#od-track'); }
       renderHomePanel(); renderProfileView();
     }
 
@@ -303,14 +280,17 @@
     }
 
     // طلب سريع من القصة: منتج واحد → واتساب مباشرة (بدون خطوة تأكيد منفصلة)
-    function quickStoryOrder(famId, productId, qty, note, mode, address, storyRef) {
+    function quickStoryOrder(famId, productId, qty, note, mode, address, storyRef, opts) {
       const fam = getFam(famId), prod = fam?.products.find((p) => p.id === productId);
       if (!fam || !prod) return null;
       if (fam.paused) { showToast('هذا المتجر لا يستقبل طلبات حالياً', 'err'); return null; }
       if (prod.available === false) { showToast('هذا المنتج غير متوفر حالياً', 'err'); return null; }
       if (mode === 'delivery' && !famHasDelivery(fam)) mode = 'pickup';
       qty = clamp(qty | 0 || 1, 1, 20);
-      const subtotal = prod.price * qty;
+      const chk = checkSel(prod, opts || defaultSel(prod));
+      if (chk.problem) { showToast(chk.problem, 'err'); return null; }
+      const unit = optPrice(prod, chk.sel), otx = optText(prod, chk.sel);
+      const subtotal = Math.round(unit * qty * 100) / 100;
       if (mode === 'delivery' && fam.minOrder && subtotal < fam.minOrder) { showToast(`الحد الأدنى للتوصيل ${money(fam.minOrder)} — زد الكمية أو اختر الاستلام`, 'err'); return null; }
       address = String(address || '').trim();
       if (mode === 'delivery' && address.length < 5) { showToast('أدخل عنوان التوصيل (الحي والشارع)', 'err'); return null; }
@@ -318,7 +298,7 @@
       const now = Date.now();
       const o = {
         id: newOrderId(), famId: fam.id, famName: fam.name, famPhone: fam.phone || '',
-        items: [{ productId: prod.id, name: prod.name, price: prod.price, qty, note: String(note || '').trim(), image: prod.image || '', emoji: prod.emoji || '' }],
+        items: [{ productId: prod.id, name: prod.name, optText: otx, opts: chk.sel, price: unit, qty, note: String(note || '').trim(), image: prod.image || '', emoji: prod.emoji || '' }],
         subtotal, discount: 0, delivery, total: subtotal + delivery, coupon: '', mode, address: mode === 'delivery' ? address : '',
         customerName: (S.customer.name || '').trim(), note: storyRef ? `من القصة: «${storyRef}»` : '', status: 'new', createdAt: now,
         history: [{ s: 'new', ts: now }], manual: false, via: 'whatsapp', fromStory: true
@@ -404,7 +384,7 @@
 
     function ordersHtml() {
       if (!S.orders.length) {
-        return `<div class="empty-state panel-box"><span class="ic">🧾</span><b>لا توجد طلبات بعد</b><p>عند إرسال أول طلب ستجد هنا حالته: أُرسل ← قيد التحضير ← جاهز ← تم التسليم.</p><button class="btn btn-emerald sm" onclick="setHomeSeg('families')">اطلب الآن</button></div>`;
+        return `<div class="empty-state panel-box"><span class="ic">🧾</span><b>لا توجد طلبات بعد</b><p>عند إرسال أول طلب ستجد هنا حالته: أُرسل ← قيد التحضير ← جاهز ← تم التسليم.</p><button class="btn btn-emerald sm" onclick="setHomeSeg('near')">اطلب الآن</button></div>`;
       }
       return S.orders.map((o) => {
         const fin = o.status === 'delivered' || o.status === 'cancelled';

@@ -98,7 +98,7 @@
     function refreshFamilyViews() {
       updateFilterUI();
       syncMapPinsAndCards();
-      if (S.homeSeg === 'families' || $('view-home').classList.contains('active')) renderHomePanel();
+      if (S.homeSeg === 'near' || $('view-home').classList.contains('active')) renderHomePanel();
       renderStoriesRail();
     }
 
@@ -144,7 +144,7 @@
       hideSuggest();
       $('search-input').blur();
       const tab = document.querySelector('.nav-tab.active')?.dataset.tab;
-      if (forceHome || (tab !== 'map' && tab !== 'home')) { S.homeSeg = 'families'; switchTab('home'); }
+      if (forceHome || (tab !== 'map' && tab !== 'home')) { S.homeSeg = 'near'; switchTab('home'); }
     }
     document.addEventListener('pointerdown', (e) => {
       if (!e.target.closest('.search-row')) hideSuggest();

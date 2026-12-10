@@ -4,7 +4,7 @@
     // ==================================================================
     const mapCam = { offsetX: 0, offsetY: 0, zoom: 1, isDragging: false, dragStartX: 0, dragStartY: 0, pinchStartDist: 0, pinchStartZoom: 1, pulsePhase: 0, w: 390, h: 520 };
     let showFloatingCards = true;
-    let activeFloatingFamilyIds = ['fam-warda', 'fam-bait'];
+    let activeFloatingFamilyIds = []; // لا بطاقات افتراضياً — تظهر عند لمس دبوس فقط
 
     const CITY_PARKS = [
       { x: -240, y: -220, w: 150, h: 110, label: 'حديقة الياسمين' },
@@ -320,7 +320,7 @@
     function toggleFloatingCards() {
       showFloatingCards = !showFloatingCards;
       $('toggle-cards-btn').textContent = showFloatingCards ? 'إخفاء البطاقات' : 'إظهار البطاقات';
-      if (showFloatingCards && activeFloatingFamilyIds.length === 0) activeFloatingFamilyIds = ['fam-warda', 'fam-bait'];
+      
       syncMapPinsAndCards();
     }
     // "طلب الآن": أضف أول منتج متوفر وافتح السلة

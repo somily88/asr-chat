@@ -47,12 +47,14 @@
         verified: true, tierId: 'free', pdfFileName: 'وثيقة-تجريبية.pdf', avatar: 'images/cat-sweets.jpg', stories: [], isDemo: true,
         offersDelivery: true, deliveryFee: 10, bio: 'حلويات بيتية طازجة يومياً من مطبخ أم ريم.',
         products: [
-          { id: 'demo-p1', name: 'كيكة العسل الروسية', price: 25, image: img('pj-1'), desc: 'كيكة عسل طازجة بطبقات الكريمة.', available: true, pinned: true },
+          { id: 'demo-p1', name: 'كيكة العسل الروسية', price: 25, image: img('pj-1'), desc: 'كيكة عسل طازجة بطبقات الكريمة.', available: true, pinned: true,
+            options: [{ id: 'g-size', name: 'الحجم', type: 'single', priceMode: 'set', enabled: true, required: true, items: [{ id: 'g-size-1', label: 'صغير', price: 25, enabled: true }, { id: 'g-size-2', label: 'وسط', price: 40, enabled: true }, { id: 'g-size-3', label: 'كبير', price: 60, enabled: false }] },
+              { id: 'g-ext', name: 'الإضافات', type: 'multi', priceMode: 'add', enabled: true, required: false, items: [{ id: 'g-ext-1', label: 'شمعة وعبارة', price: 5, enabled: true }, { id: 'g-ext-2', label: 'تغليف هدية', price: 7, enabled: true }] }] },
           { id: 'demo-p2', name: 'بسبوسة بالقشطة', price: 30, image: img('pj-4'), desc: 'صينية بسبوسة بالقشطة والفستق.', available: true, pinned: false },
           { id: 'demo-p3', name: 'معمول تمر (علبة)', price: 45, image: img('pq-4'), desc: 'معمول بالتمر والسمن البري، 24 حبة.', available: true, pinned: false }
         ],
         analytics: { storyViews: 128, cardClicks: 43, ordersCount: 7, followerBroadcasts: 1 },
-        coupons: [{ id: 'cpn-demo', code: 'REEM10', discountPercent: 10, active: true }], createdAt: Date.now()
+        coupons: [{ id: 'cpn-demo', code: 'REEM10', kind: 'percent', value: 10, active: true }, { id: 'cpn-demo5', code: 'REEM5', kind: 'fixed', value: 5, minOrder: 30, maxUses: 100, active: true }], createdAt: Date.now()
       });
       lsSet(KEY_ACCOUNTS, accounts);
     }
@@ -78,9 +80,10 @@
       if (!acc) return acc;
       acc.tierId = SUBSCRIPTION_TIERS[acc.tierId] ? acc.tierId : 'free';
       acc.products = (acc.products || []).map((p) => ({ ...p, pinned: Boolean(p.pinned), available: p.available !== false, desc: p.desc || '' }));
-      acc.stories = (acc.stories || []).filter((s) => s.ts ? Date.now() - s.ts < STORY_TTL : false);
+      acc.stories = (acc.stories || []).filter((s) => s.status === 'draft' ? Date.now() - (s.ts || 0) < 7 * 24 * 60 * MIN : (s.ts ? storyAlive(s) : false));
       acc.analytics = acc.analytics || { storyViews: 14, cardClicks: 6, ordersCount: 0, followerBroadcasts: 0 };
-      acc.coupons = Array.isArray(acc.coupons) && acc.coupons.length ? acc.coupons : [{ id: 'cpn-default', code: 'OSAR15', discountPercent: 15, active: true }];
+      acc.coupons = normStoreCoupons(Array.isArray(acc.coupons) ? acc.coupons : (acc.cloud ? [] : [{ id: 'cpn-default', code: 'BAIT15', discountPercent: 15, active: true }]));
+      acc.couponsEnabled = acc.couponsEnabled !== false;
       acc.bio = acc.bio ?? 'أسرة منتجة موثقة — نجهّز طلباتكم بكل حب.';
       acc.hours = acc.hours || { open: '09:00', close: '22:00' };
       acc.offersDelivery = acc.offersDelivery !== false; acc.followers = acc.followers ?? 0;
@@ -99,9 +102,9 @@
         verified: a.cloud ? !!a.verified : true, tierId: a.tierId, distanceKm: prevFam?.distanceKm ?? 1.1, ringColor, isCurrentUser: true, worldX: prevFam?.worldX ?? -48, worldY: prevFam?.worldY ?? -62, cloud: !!a.cloud,
         district: a.district, phone: a.phone, bio: a.bio, hours: a.hours, offersDelivery: a.offersDelivery, followers: prevFam?.cloud ? prevFam.followers : (a.followers || 0), deliveryFee: a.deliveryFee, freeFrom: a.freeFrom, minOrder: a.minOrder, prep: a.prep, paused: a.paused,
         ratingBase: { avg: 0, n: 0 }, seedReviews: [],
-        coupons: a.coupons.filter((c) => c.active).map((c) => ({ code: c.code, pct: c.discountPercent })),
+        coupons: a.cloud || a.couponsEnabled === false ? [] : a.coupons.filter((c) => c.active && c.kind === 'percent').map((c) => ({ code: c.code, pct: c.value })),
         avatar: a.avatar || '',
-        stories: a.stories.length ? a.stories : [{ id: 'st-user-welcome', media: sortedProducts(a)[0]?.image || catPhoto(a.category), emoji: CAT_EMOJI[a.category], caption: `أهلاً بكم في ${a.storeName} (أسرة موثقة ✓) — نجهز طلباتكم بكل حب`, ts: Date.now(), productId: sortedProducts(a)[0]?.id }],
+        stories: a.stories.filter((s) => s.status !== 'draft').length ? a.stories.filter((s) => s.status !== 'draft') : [{ id: 'st-user-welcome', media: sortedProducts(a)[0]?.image || catPhoto(a.category), emoji: CAT_EMOJI[a.category], caption: `أهلاً بكم في ${a.storeName} (أسرة موثقة ✓) — نجهز طلباتكم بكل حب`, ts: Date.now(), productId: sortedProducts(a)[0]?.id }],
         products: sortedProducts(a)
       };
       const i = familiesData.findIndex((f) => f.id === a.familyId);
@@ -161,8 +164,7 @@
       return `
         <div class="panel-box col">
           <div class="h3">⚙️ التفضيلات</div>
-          <div class="row between"><span class="small bold">الوضع الليلي</span>
-            <button class="switch" role="switch" aria-checked="${S.theme === 'dark'}" aria-label="الوضع الليلي" onclick="toggleTheme()"></button></div>
+          <button class="d1-row-btn" onclick="switchTab('home'); setHomeSeg('orders')">🧾 طلباتي <span class="tiny muted">${S.orders.length} طلب</span></button>
           ${typeof installRowHtml === 'function' ? installRowHtml() : ''}
           <div class="field-group"><label class="field-label" for="pref-name">اسمك في الطلبات</label>
             <input id="pref-name" class="dark-input" type="text" maxlength="30" placeholder="مثال: أبو محمد" value="${esc(S.customer.name || '')}" oninput="S.customer.name=this.value; saveState()"></div>
@@ -259,7 +261,7 @@
           ${myOrders.length ? myOrders.slice(0, 5).map((o) => `
             <div class="my-prod">
               <div class="row between"><b style="font-size:12px;">${o.id} ${o.customerName ? '• ' + esc(o.customerName) : ''}</b><span class="status-pill ${o.status === 'cancelled' ? 'cancelled' : (o.status === 'delivered' ? 'final' : '')}">${STATUS_LABEL(o)[o.status]}</span></div>
-              <div class="tiny muted">${o.items.map((i) => esc(i.name) + ' ×' + i.qty).join(' • ')}</div>
+              <div class="tiny muted">${o.items.map((i) => esc(i.name) + (i.optText ? ' (' + esc(i.optText) + ')' : '') + ' ×' + i.qty).join(' • ')}${o.coupon ? ' • 🎟️ ' + esc(o.coupon) : ''}</div>
               <div class="row between"><span class="tiny muted">${o.mode === 'delivery' ? '🛵 ' + esc(o.address) : '🏠 استلام'}</span><b class="price">${money(o.total)}</b></div>
               ${['new', 'preparing', 'ready'].includes(o.status) ? `<button class="btn btn-emerald sm" onclick="sellerAdvanceOrder('${o.id}')">${statusNextLabel(o)} ←</button>` : ''}
             </div>`).join('') : `<div class="empty-state" style="padding:14px;"><span class="ic">🛎️</span><p>لا توجد طلبات بعد. جرّب الطلب من متجرك لمعاينة الدورة كاملة.</p></div>`}
@@ -283,22 +285,7 @@
           </div>
         </div>
 
-        <div class="panel-box col">
-          <div class="row between"><h3 class="h3">🎟️ كوبونات الخصم</h3><span class="tiny muted bold">تُطبّق على منتجات متجرك</span></div>
-          <div class="row">
-            <input id="new-coupon-code" type="text" aria-label="رمز الكوبون" placeholder="الكود (مثال: VIP20)" class="dark-input" style="font-size:11px; padding:7px 9px; text-transform:uppercase;" maxlength="14">
-            <input id="new-coupon-pct" type="number" aria-label="نسبة الخصم" min="5" max="70" value="20" class="dark-input" style="width:68px; font-size:11px; padding:7px; text-align:center;">
-            <button type="button" onclick="createStoreCoupon()" class="btn btn-emerald sm" style="flex-shrink:0;">+ كود</button>
-          </div>
-          ${a.coupons.map((c) => `
-            <div class="coupon-chip-row">
-              <div><span class="price" style="font-size:11.5px;">${esc(c.code)}</span> <span class="small" style="color:var(--text-soft); margin-inline-start:6px;">خصم ${c.discountPercent}%</span></div>
-              <div class="row" style="gap:5px;">
-                <button type="button" onclick="toggleStoreCoupon('${c.id}')" class="btn sm" style="background:${c.active ? 'rgba(16,185,129,0.2)' : 'rgba(var(--w),0.08)'}; color:${c.active ? 'var(--emerald-text2)' : 'var(--text-muted)'};">${c.active ? 'مفعّل ✓' : 'متوقف'}</button>
-                <button type="button" class="btn sm btn-danger" aria-label="حذف الكوبون ${esc(c.code)}" onclick="deleteStoreCoupon('${c.id}')">✕</button>
-              </div>
-            </div>`).join('')}
-        </div>
+        ${storeCouponsPanelHtml(a)}
 
         <div class="panel-box col" style="gap:9px;">
           <div class="row between">
@@ -311,13 +298,14 @@
                 ${imgProd({ category: a.category }, p, 'img-sq', '')}
                 <div class="grow">
                   <div class="row wrap" style="gap:5px;"><span style="font-size:12px; font-weight:800;">${esc(p.name)}</span>${p.pinned ? '<span class="pinned-pill">مثبّت ★</span>' : ''}${p.available === false ? '<span class="unavail-tag">غير متوفر</span>' : ''}</div>
-                  <div class="price" style="font-size:11px;">${money(p.price)}</div>
+                  <div class="price" style="font-size:11px;">${hasOptions(p) ? 'من ' + money(fromPrice(p)) : money(p.price)}</div>
                 </div>
                 <div class="col" style="align-items:center; gap:2px;">
                   <button class="switch" role="switch" aria-checked="${p.available !== false}" aria-label="توفر ${esc(p.name)}" onclick="toggleProductAvail('${p.id}')"></button>
                   <span class="tiny muted">${p.available !== false ? 'متوفر' : 'متوقف'}</span>
                 </div>
               </div>
+              ${myProdOptionsChipsHtml(p)}
               <div class="row wrap" style="gap:5px;">
                 <button class="btn btn-ghost sm" onclick="openProductForm('${p.id}')">✎ تعديل</button>
                 <button class="btn btn-ghost sm" style="${p.pinned ? 'border-color:var(--snap-yellow);' : ''}" onclick="togglePinProduct('${p.id}')">${p.pinned ? 'إلغاء التثبيت' : (adv ? 'تثبيت ★' : 'ترقية ★')}</button>
@@ -484,26 +472,100 @@
       persistAccount(); renderProfileView();
       showToast('تم إرسال الإشعار الفوري للمتابعين في تبويب الإشعارات');
     }
-    function createStoreCoupon() {
-      if (!currentAccount) return;
-      const code = ($('new-coupon-code')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_\u0600-\u06FF]/g, '');
-      const pct = clamp(Number($('new-coupon-pct')?.value) || 15, 5, 70);
-      if (!code) { showToast('أدخل رمز الكوبون أولاً', 'err'); return; }
-      if (GLOBAL_COUPONS[code] || currentAccount.coupons.some((c) => c.code === code)) { showToast('هذا الكود مستخدم مسبقاً', 'err'); return; }
-      currentAccount.coupons.unshift({ id: 'cpn-' + Date.now(), code, discountPercent: pct, active: true });
-      persistAccount(); syncRegisteredFamilyToMap(); renderProfileView(); syncMapPinsAndCards();
-      showToast(`تم إنشاء كوبون ${code} بخصم ${pct}%`);
+    // ---------- الكوبونات (للتاجر) ----------
+    function normStoreCoupons(arr) {
+      return (Array.isArray(arr) ? arr : []).map((c, i) => ({
+        id: c.id || ('cpn-' + i), code: String(c.code || '').toUpperCase(), kind: c.kind === 'fixed' ? 'fixed' : 'percent',
+        value: Number(c.value ?? c.discountPercent ?? c.pct) || 10, minOrder: Number(c.minOrder) || 0, expiresAt: c.expiresAt || '',
+        maxUses: Number(c.maxUses) || 0, uses: Number(c.uses) || 0, active: c.active !== false, cloud: !!c.cloud
+      })).filter((c) => c.code);
     }
-    function toggleStoreCoupon(id) {
+    function couponStateLabel(c, enabled) {
+      if (!enabled) return ['off', 'الكوبونات متوقفة'];
+      if (!c.active) return ['off', 'متوقف'];
+      if (c.expiresAt && Date.parse(c.expiresAt) < Date.now()) return ['warn', 'منتهي'];
+      if (c.maxUses && c.uses >= c.maxUses) return ['warn', 'نفد'];
+      return ['on', 'مفعّل'];
+    }
+    function storeCouponsPanelHtml(a) {
+      const en = a.couponsEnabled !== false;
+      const list = normStoreCoupons(a.coupons);
+      return `<div class="panel-box col cp-panel" id="coupons-panel">
+          <div class="cp-head"><div><h3 class="h3">🎟️ الكوبونات</h3><small>خصومات خاصة بمتجرك — لا يراها أحد إلا من تعطيه الكود</small></div>
+            <button type="button" id="cp-store-toggle" class="d1-switch" role="switch" aria-checked="${en}" aria-label="تفعيل الكوبونات في متجري" onclick="toggleStoreCoupons()"><i></i></button></div>
+          ${en ? '' : '<div class="cp-note">الكوبونات متوقفة لكامل المتجر — أي كود يُدخله المشتري سيُرفض.</div>'}
+          <div class="cp-form">
+            <input id="new-coupon-code" type="text" maxlength="20" aria-label="كود الكوبون" placeholder="الكود (مثال: VIP20)" class="d1-input" style="text-transform:uppercase;">
+            <div class="cp-kind" role="radiogroup" aria-label="نوع الخصم">
+              <button type="button" role="radio" id="cp-kind-percent" aria-checked="true" class="on" onclick="setCouponKind('percent')">نسبة %</button>
+              <button type="button" role="radio" id="cp-kind-fixed" aria-checked="false" onclick="setCouponKind('fixed')">مبلغ ر.س</button>
+            </div>
+            <div class="cp-grid">
+              <label><small>قيمة الخصم</small><input id="new-coupon-value" type="number" min="1" max="90" value="15" class="d1-input" inputmode="decimal"></label>
+              <label><small>حد أدنى للطلب (اختياري)</small><input id="new-coupon-min" type="number" min="0" placeholder="—" class="d1-input" inputmode="decimal"></label>
+              <label><small>ينتهي في (اختياري)</small><input id="new-coupon-exp" type="date" class="d1-input"></label>
+              <label><small>أقصى عدد استخدام (اختياري)</small><input id="new-coupon-max" type="number" min="1" placeholder="بلا حد" class="d1-input" inputmode="numeric"></label>
+            </div>
+            <button type="button" id="cp-create" class="d1-btn saffron block" onclick="createStoreCoupon()">${IC('plus', 15, 2.6)} إنشاء كوبون</button>
+          </div>
+          ${list.length ? `<div class="cp-list">${list.map((c) => { const [k, lbl] = couponStateLabel(c, en); return `
+            <div class="cp-item ${k}" data-coupon="${esc(c.code)}">
+              <div class="cp-code"><b dir="ltr">${esc(c.code)}</b><span class="cp-state ${k}">${lbl}</span></div>
+              <div class="cp-meta">${c.kind === 'percent' ? `خصم ${c.value}%` : `خصم ${money(c.value)}`}${c.minOrder ? ` · حد أدنى ${money(c.minOrder)}` : ''}${c.expiresAt ? ` · حتى ${esc(String(c.expiresAt).slice(0, 10))}` : ''}</div>
+              <div class="cp-uses">استُخدم <b class="cp-uses-n">${c.uses}</b>${c.maxUses ? ` من ${c.maxUses}` : ''} مرة</div>
+              <div class="cp-actions">
+                <button type="button" class="d1-switch sm cp-toggle" role="switch" aria-checked="${c.active}" aria-label="تفعيل الكوبون ${esc(c.code)}" onclick="toggleStoreCoupon('${esc(c.id)}')"><i></i></button>
+                <button type="button" class="d1-iconbtn sm cp-del" aria-label="حذف الكوبون ${esc(c.code)}" onclick="deleteStoreCoupon('${esc(c.id)}')">${IC('trash', 15)}</button>
+              </div>
+            </div>`; }).join('')}</div>` : '<p class="small muted">لا توجد كوبونات بعد.</p>'}
+        </div>`;
+    }
+    let newCouponKind = 'percent';
+    function setCouponKind(k) {
+      newCouponKind = k;
+      ['percent', 'fixed'].forEach((x) => { const b = $('cp-kind-' + x); if (b) { b.classList.toggle('on', x === k); b.setAttribute('aria-checked', x === k); } });
+      const v = $('new-coupon-value'); if (v) v.max = k === 'percent' ? 90 : 100000;
+    }
+    async function createStoreCoupon() {
+      if (!currentAccount) return;
+      ensureAccountStoreFields(currentAccount);
+      const code = ($('new-coupon-code')?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+      const value = Number($('new-coupon-value')?.value);
+      const minOrder = Number($('new-coupon-min')?.value) || 0, maxUses = Math.round(Number($('new-coupon-max')?.value) || 0);
+      const exp = $('new-coupon-exp')?.value || '';
+      if (code.length < 3 || code.length > 20) { showToast('الكود من 3 إلى 20 حرفاً/رقماً بدون مسافات', 'err'); $('new-coupon-code')?.focus(); return; }
+      if (GLOBAL_COUPONS[code] || currentAccount.coupons.some((c) => c.code === code)) { showToast('هذا الكود مستخدم مسبقاً', 'err'); return; }
+      if (!(value > 0) || (newCouponKind === 'percent' && value > 90)) { showToast(newCouponKind === 'percent' ? 'النسبة بين 1 و 90%' : 'أدخل مبلغ خصم صحيح', 'err'); return; }
+      const c = { id: 'cp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), code, kind: newCouponKind, value, minOrder, maxUses,
+        expiresAt: exp ? new Date(exp + 'T23:59:59').toISOString() : '', uses: 0, active: true };
+      if (!(await cloudSaveCoupon(c))) return;
+      currentAccount.coupons.unshift(c);
+      persistAccount(); syncRegisteredFamilyToMap(); renderProfileView();
+      showToast(`تم إنشاء كوبون ${code} — ${c.kind === 'percent' ? value + '%' : money(value)}`);
+    }
+    async function toggleStoreCoupon(id) {
       const cp = currentAccount?.coupons.find((c) => c.id === id);
       if (!cp) return;
-      cp.active = !cp.active; persistAccount(); syncRegisteredFamilyToMap(); renderProfileView();
+      cp.active = !cp.active;
+      if (!(await cloudSaveCoupon(cp))) { cp.active = !cp.active; return; }
+      persistAccount(); syncRegisteredFamilyToMap(); renderProfileView();
       showToast(cp.active ? `تم تفعيل الكوبون ${cp.code}` : `تم إيقاف الكوبون ${cp.code}`);
     }
-    function deleteStoreCoupon(id) {
+    async function deleteStoreCoupon(id) {
       if (!currentAccount) return;
+      const cp = currentAccount.coupons.find((c) => c.id === id);
+      if (!cp) return;
+      const ok = await askConfirm(`سيتم حذف الكوبون «${cp.code}» نهائياً.`, 'حذف الكوبون');
+      if (!ok) return;
+      await cloudDeleteCoupon(id);
       currentAccount.coupons = currentAccount.coupons.filter((c) => c.id !== id);
       persistAccount(); syncRegisteredFamilyToMap(); renderProfileView(); showToast('تم حذف الكوبون');
+    }
+    function toggleStoreCoupons() {
+      if (!currentAccount) return;
+      currentAccount.couponsEnabled = currentAccount.couponsEnabled === false;
+      persistAccount(); syncRegisteredFamilyToMap(); renderProfileView();
+      showToast(currentAccount.couponsEnabled ? 'تم تفعيل الكوبونات في متجرك' : 'تم إيقاف كل الكوبونات في متجرك');
     }
     function selectSubscriptionTier(tierId) {
       if (!currentAccount || !SUBSCRIPTION_TIERS[tierId]) return;
@@ -543,6 +605,7 @@
       $('modal-tier-quota-hint').textContent = p ? '' : `المتاح في باقتك: ${currentAccount.products.length} من ${tier.maxProducts} منتجات`;
       $('pe-name').value = p ? p.name : ''; $('pe-price').value = p ? p.price : ''; $('pe-desc').value = p ? p.desc || '' : '';
       $('pe-avail').value = p && p.available === false ? '0' : '1'; $('pe-file').value = '';
+      peOptionsInit(p);
       updatePeImage();
       openModal('product-edit-modal', '#pe-name');
     }
@@ -567,14 +630,15 @@
       if (name.length < 2) { showToast('اكتب اسم المنتج', 'err'); $('pe-name').focus(); return; }
       if (!(price >= 1 && price <= 9999)) { showToast('أدخل سعراً صحيحاً بين 1 و 9999 ر.س', 'err'); $('pe-price').focus(); return; }
       const desc = $('pe-desc').value.trim(), available = $('pe-avail').value === '1';
+      const options = peCollectOptions();
       if (pe.id) {
         const p = currentAccount.products.find((x) => x.id === pe.id);
         if (!p) return;
-        Object.assign(p, { name, price, desc, available, image: pe.img });
+        Object.assign(p, { name, price, desc, available, image: pe.img, options });
       } else {
         const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
         if (currentAccount.products.length >= tier.maxProducts) { closeProductEdit(); showToast(`وصلت للحد الأقصى (${tier.maxProducts} منتجات) في ${tier.name}`, 'err'); return; }
-        currentAccount.products.unshift({ id: 'up-' + Date.now(), name, price, desc, available, image: pe.img, pinned: false });
+        currentAccount.products.unshift({ id: 'up-' + Date.now(), name, price, desc, available, image: pe.img, pinned: false, options });
       }
       if (!persistAccount()) return;
       closeProductEdit(); syncRegisteredFamilyToMap(); refreshAllViews();

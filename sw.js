@@ -3,8 +3,8 @@
    - ملفات التطبيق الثابتة (الأيقونات، المانيفست، الصوت): الذاكرة أولاً.
    - طلبات Supabase (REST/Auth/Realtime/Storage/Functions) وأي نطاق آخر: لا تُخزّن إطلاقاً،
      إلا ملف supabase-js المثبّت الإصدار من jsDelivr (يُخزّن ليعمل التطبيق بلا اتصال).
-   - الإصدار c79bb378ff يتغيّر مع كل بناء فيه تغيير، فتُحذف الذاكرات القديمة. */
-const SW_VERSION = 'c79bb378ff';
+   - الإصدار 204c0783af يتغيّر مع كل بناء فيه تغيير، فتُحذف الذاكرات القديمة. */
+const SW_VERSION = '204c0783af';
 const CACHE = 'asr-shell-' + SW_VERSION;
 const CDN_CACHE = 'asr-cdn-' + SW_VERSION;
 const SHELL = [
@@ -16,9 +16,12 @@ const SHELL = [
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './sounds/notify.mp3'
+  './sounds/notify.mp3',
+  './fonts/cairo.woff2',
+  './fonts/changa.woff2'
 ];
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+const CDN_OK = [SUPABASE_JS, 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -72,5 +75,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   // نطاقات أخرى: فقط مكتبة supabase-js المثبّتة. لا شيء من *.supabase.co (API/Realtime/Auth/Storage)
-  if (req.url.split('?')[0] === SUPABASE_JS) { event.respondWith(cacheFirst(req, CDN_CACHE)); return; }
+  // ومكتبة Leaflet المثبّتة الإصدار (الخريطة). بلاطات الخريطة لا تُخزّن.
+  if (CDN_OK.includes(req.url.split('?')[0])) { event.respondWith(cacheFirst(req, CDN_CACHE)); return; }
 });

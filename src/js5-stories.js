@@ -12,7 +12,7 @@
     const safeColor = (c, d) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : d);
     const pct = (v, d) => clamp(Number.isFinite(+v) ? +v : d, 2, 98);
 
-    const liveStories = (fam) => (fam?.stories || []).filter((s) => !s.ts || Date.now() - s.ts < STORY_TTL);
+    const liveStories = (fam) => (fam?.stories || []).filter((s) => s.status !== 'draft' && storyAlive(s));
     const isSeen = (id) => S.seen.includes(id);
     const allSeen = (fam) => liveStories(fam).every((s) => isSeen(s.id));
     const latestTs = (fam) => Math.max(0, ...liveStories(fam).map((s) => s.ts || 0));
@@ -80,28 +80,6 @@
     function nearbyStoryFamilies() {
       return storyFamilies().filter((f) => f.isCurrentUser || (f.distanceKm ?? 0) <= searchRadiusKm);
     }
-    const LIVE_MS = 5 * MIN; // قصة منشورة خلال آخر 5 دقائق = «مباشر»
-    function myStoryRailItemHtml() {
-      const me = currentAccount ? getFam(currentAccount.familyId) : null;
-      const src = me ? (me.avatar || catPhoto(me.category)) : catPhoto('sweets');
-      return `<button class="story-item me-story" onclick="openLiveCamera()" aria-label="أضف قصتك">
-          <div class="story-ring ring-add"><img class="story-avatar" src="${esc(src)}" alt="" data-fb="➕"><span class="add-plus" aria-hidden="true">+</span></div>
-          <span class="story-name">قصتك</span></button>`;
-    }
-    function renderStoriesRail() {
-      const rail = $('stories-rail');
-      if (!rail) return;
-      const near = nearbyStoryFamilies();
-      const items = near.map((fam) => {
-        const seen = allSeen(fam);
-        const live = !seen && Date.now() - latestTs(fam) < LIVE_MS;
-        return `<button class="story-item ${seen ? 'seen' : 'unseen'}" data-fam="${fam.id}" onclick="openStoryViewer('${fam.id}')" aria-label="قصص ${esc(fam.name)}${seen ? '' : ' — جديدة'}${live ? ' — مباشر' : ''}">
-          <div class="story-ring ${seen ? 'ring-seen' : 'ring-yellow'}">${imgAvatar(fam, 'story-avatar')}${live ? '<span class="live-tag">مباشر</span>' : ''}</div>
-          <span class="story-name">${esc(fam.name)}</span></button>`;
-      }).join('');
-      rail.innerHTML = myStoryRailItemHtml() + (items || `<div class="tiny muted" style="padding:14px 6px;">لا توجد قصص ضمن ${searchRadiusKm} كم — وسّع النطاق</div>`);
-    }
-
     // ==================================================================
     //  العارض
     // ==================================================================
@@ -145,19 +123,23 @@
       $('sv-media').innerHTML = storyItemHTML(fam, st, { viewer: true, prod });
       $('sv-avatar').innerHTML = imgAvatar(fam, '');
       $('sv-name').innerHTML = `${esc(fam.name)}${fam.verified ? ' <span class="sv-ver" title="موثّق">✔</span>' : ''}`;
-      { const ri = $('sv-reply-input'); if (ri) ri.placeholder = `رد على ${fam.name}…`; }
-      $('sv-meta').textContent = `${timeAgo(st.ts || Date.now())} • ${fam.distanceKm ?? '—'} كم • ${SV.idx + 1}/${items.length}`;
+      $('sv-meta').innerHTML = `${IC('pin', 12, 2)}${fam.distanceKm ?? '—'} كم <i>·</i> ${IC('clock', 12, 2)}${agoLong(st.ts || Date.now())} <i>·</i> <span dir="ltr">${SV.idx + 1} / ${items.length}</span>`;
       updateStoryFollowBtn();
-      $('sv-caption').textContent = st.caption || '';
-      $('sv-caption').hidden = !st.caption;
+      $('sv-caption').textContent = prod ? '' : (st.caption || '');
+      $('sv-caption').hidden = !!prod || !st.caption;
       const shop = $('sv-shop');
       shop.hidden = !prod;
       if (prod) {
         const off = prod.available === false || fam.paused;
         $('sv-add').disabled = off; $('sv-wa').disabled = off;
-        $('sv-add').textContent = off ? 'غير متوفر حالياً' : `🛒 أضف للسلة • ${money(prod.price)}`;
+        $('svp-img').src = prod.image || storyMedia(fam, st);
+        $('svp-name').textContent = prod.name;
+        const ot = hasOptions(prod) ? optText(prod, defaultSel(prod)) : '';
+        $('svp-sub').textContent = off ? 'غير متوفر حالياً' : (st.caption && st.caption.length <= 44 ? st.caption : (ot || prod.desc || '').slice(0, 44));
+        $('svp-price').textContent = Number(fromPrice(prod).toFixed(2));
+        $('svp-bar').innerHTML = batchBarHtml(st, { warn: true }) || `<div class="d1-bar muted-line">${storyReadyAt(st) > Date.now() ? 'جاهز ' + clockOf(storyReadyAt(st)) : 'متوفر الآن'}</div>`;
       }
-      $('sv-reply-input').placeholder = `رد على ${fam.name}…`;
+      $('sv-reply-input').placeholder = 'ردّ على القصة…';
       $('sv-reacts').innerHTML = REACTIONS.map((e) => `<button class="sv-react" onclick="svReact('${e}')" aria-label="تفاعل ${e}">${e}</button>`).join('');
       updateSvCart();
       setPausedUI();
@@ -172,7 +154,7 @@
       const own = currentAccount && fam.id === currentAccount.familyId;
       b.hidden = !!own;
       const on = isFollowed(fam.id);
-      b.textContent = on ? 'متابَع ✓' : '+ متابعة';
+      b.innerHTML = on ? `${IC('check', 13, 2.8)} متابَع` : `${IC('plus', 13, 2.8)} متابعة`;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on);
     }
@@ -248,8 +230,8 @@
       if (!prod) return;
       if (addToCart(fam.id, prod.id, 1)) {
         updateSvCart();
-        const b = $('sv-add'); b.classList.add('done'); b.textContent = '✓ أُضيف للسلة';
-        setTimeout(() => { if (SV.open && $('sv-add') === b) { b.classList.remove('done'); b.textContent = `🛒 أضف للسلة • ${money(prod.price)}`; } }, 1400);
+        const b = $('sv-add'); b.classList.add('done');
+        setTimeout(() => { if (SV.open && $('sv-add') === b) b.classList.remove('done'); }, 1400);
       }
     }
     function svReact(e) {
@@ -284,7 +266,7 @@
     function openStorySheet(focus) {
       const fam = svFam(), st = svItem(), prod = storyProduct(fam, st);
       if (!prod) return;
-      SV.sheet = true; SV.qty = 1;
+      SV.sheet = true; SV.qty = 1; SV.sel = defaultSel(prod);
       SV.mode = famHasDelivery(fam) ? groupMode(fam) : 'pickup';
       renderStorySheet();
       $('sv-sheet').classList.add('open'); $('sv-sheet').setAttribute('aria-hidden', 'false');
@@ -302,7 +284,7 @@
     function renderStorySheet() {
       const fam = svFam(), st = svItem(), prod = storyProduct(fam, st);
       if (!prod) return;
-      const deliv = famHasDelivery(fam), sub = prod.price * SV.qty;
+      const deliv = famHasDelivery(fam), unit = optPrice(prod, SV.sel || {}), sub = unit * SV.qty;
       const fee = SV.mode === 'delivery' ? (fam.freeFrom && sub >= fam.freeFrom ? 0 : (fam.deliveryFee || 0)) : 0;
       const short = SV.mode === 'delivery' && fam.minOrder && sub < fam.minOrder ? fam.minOrder - sub : 0;
       const o = openStatus(fam), off = prod.available === false || fam.paused;
@@ -313,11 +295,12 @@
           <div class="grow">
             <b class="svs-name">${esc(prod.name)}</b>
             <div class="svs-store">${esc(fam.name)} • <span class="${o.open ? 'ok' : 'warn'}">${esc(o.label || (o.open ? 'مفتوح' : 'مغلق'))}</span></div>
-            <div class="svs-price">${money(prod.price)}</div>
+            <div class="svs-price">${money(unit)}</div>
           </div>
           <button class="sv-icon dark" onclick="closeStorySheet()" aria-label="إغلاق تفاصيل المنتج">✕</button>
         </div>
         ${prod.desc ? `<p class="svs-desc">${esc(prod.desc)}</p>` : ''}
+        ${optionPickerHtml(prod, SV.sel || {}, 'svPickOpt')}
         <div class="svs-row">
           <span class="small">الكمية</span>
           <div class="svs-qty"><button onclick="svQty(-1)" aria-label="إنقاص">−</button><b id="svs-qty">${SV.qty}</b><button onclick="svQty(1)" aria-label="زيادة">+</button></div>
@@ -336,11 +319,15 @@
         </div>
         <button class="svs-link" onclick="svOpenStore()">عرض كل منتجات ${esc(fam.name)} ←</button>`;
     }
+    function svKeepInputs(fn) { const note = $('svs-note')?.value || '', addr = $('svs-addr')?.value; if (addr !== undefined) S.customer.address = addr; const sc = $('sv-sheet-body').scrollTop; fn(); renderStorySheet(); if ($('svs-note')) $('svs-note').value = note; $('sv-sheet-body').scrollTop = sc; }
+    function svPickOpt(gid, iid) { const prod = storyProduct(svFam(), svItem()); if (prod) svKeepInputs(() => toggleSelIn(prod, SV.sel, gid, iid)); }
     function svQty(d) { SV.qty = clamp(SV.qty + d, 1, 20); const note = $('svs-note')?.value || '', addr = $('svs-addr')?.value; if (addr !== undefined) S.customer.address = addr; renderStorySheet(); if ($('svs-note')) $('svs-note').value = note; }
     function svMode(m) { const note = $('svs-note')?.value || ''; const addr = $('svs-addr')?.value; if (addr !== undefined) S.customer.address = addr; SV.mode = m; renderStorySheet(); $('svs-note').value = note; }
     function svSheetAdd() {
       const fam = svFam(), prod = storyProduct(fam, svItem());
-      if (prod && addToCart(fam.id, prod.id, SV.qty, ($('svs-note')?.value || '').trim())) {
+      if (!prod) return;
+      const chk = checkSel(prod, SV.sel); if (chk.problem) { showToast(chk.problem, 'err'); return; }
+      if (addToCart(fam.id, prod.id, SV.qty, ($('svs-note')?.value || '').trim(), false, chk.sel)) {
         if (famHasDelivery(fam)) { S.famModes[fam.id] = SV.mode; saveState(); }
         updateSvCart(); closeStorySheet();
       }
@@ -348,7 +335,8 @@
     function svSheetOrder() {
       const fam = svFam(), st = svItem(), prod = storyProduct(fam, st);
       if (!prod) return;
-      const o = quickStoryOrder(fam.id, prod.id, SV.qty, $('svs-note')?.value, SV.mode, $('svs-addr')?.value, storyRefText(st));
+      const chk = checkSel(prod, SV.sel); if (chk.problem) { showToast(chk.problem, 'err'); return; }
+      const o = quickStoryOrder(fam.id, prod.id, SV.qty, $('svs-note')?.value, SV.mode, $('svs-addr')?.value, storyRefText(st), chk.sel);
       if (!o) { const a = $('svs-addr'); if (a && SV.mode === 'delivery' && a.value.trim().length < 5) a.focus(); return; }
       closeStorySheet();
       showToast(`أُرسل طلبك ${o.id} عبر واتساب ✓ — تابعه من «طلباتي»`);
@@ -398,7 +386,6 @@
         else if (e.key === 'ArrowUp') { e.preventDefault(); openStorySheet(); }
       });
       document.addEventListener('visibilitychange', () => { SV.last = performance.now(); });
-      setupCreatorDrag();
     }
 
     // ==================================================================
@@ -408,7 +395,7 @@
       const follows = S.follows.map(getFam).filter(Boolean);
       const withStories = follows.filter((f) => liveStories(f).length).sort((a, b) => (allSeen(a) - allSeen(b)) || (latestTs(b) - latestTs(a)));
       if (!follows.length) {
-        return `<div class="empty-state panel-box"><span class="ic">📸</span><b>لا تتابع أي متجر حالياً</b><p>اضغط زر «متابعة» على أي متجر من قائمة الأسر أو من قصصه، وستظهر قصصه هنا.</p><button class="btn btn-emerald sm" onclick="setHomeSeg('families')">تصفح الأسر</button></div>`;
+        return `<div class="empty-state panel-box"><span class="ic">📸</span><b>لا تتابع أي متجر حالياً</b><p>اضغط زر «متابعة» على أي متجر من قائمة الأسر أو من قصصه، وستظهر قصصه هنا.</p><button class="btn btn-emerald sm" onclick="setHomeSeg('near')">تصفح الأسر</button></div>`;
       }
       if (!withStories.length) {
         return `<div class="empty-state panel-box"><span class="ic">📸</span><b>لا توجد قصص جديدة ممن تتابعهم</b><p>القصص تختفي بعد 24 ساعة — عُد لاحقاً.</p></div>`;
@@ -426,230 +413,6 @@
       }).join('')}</div>`;
     }
 
-    // ==================================================================
-    //  صانع القصص (كاميرا / معرض / لقطة تجريبية / خلفية ملونة)
-    // ==================================================================
-    let cameraStream = null, currentFacingMode = 'environment', capturedImageDataUrl = null;
-    const SC_DEFAULT = () => ({ image: null, bg: BG_PRESETS[0], bgIdx: 0, emoji: '🍰', text: '', textColor: '#FFFFFF', textBg: true, textY: 18, stickers: [], productId: '', tag: { x: 50, y: 68 }, preview: false });
-    let SC = SC_DEFAULT();
-
-    async function openLiveCamera() {
-      if (SV.open) closeStoryViewer();
-      SC = SC_DEFAULT();
-      resetCameraUI();
-      openModal('live-camera-modal', '.sc-shutter');
-      await startCameraStream();
-    }
-    function resetCameraUI() {
-      capturedImageDataUrl = null;
-      const m = $('live-camera-modal');
-      m.classList.remove('editing', 'previewing');
-      $('sc-title').textContent = 'قصة جديدة';
-      $('camera-video').style.display = 'block';
-      $('camera-canvas').style.display = 'none';
-      $('camera-preview-img').style.display = 'none';
-      $('camera-fallback-box').style.display = 'none';
-      $('sc-canvas').hidden = true; $('sc-canvas').innerHTML = '';
-      $('camera-capture-controls').style.display = 'flex';
-      $('camera-publish-controls').style.display = 'none';
-      $('sc-flip').hidden = false;
-      ['snap-caption-input', 'sc-caption', 'snap-new-name'].forEach((id) => { $(id).value = ''; });
-    }
-    async function startCameraStream() {
-      stopCameraStream();
-      const video = $('camera-video'), fallback = $('camera-fallback-box');
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { video.style.display = 'none'; fallback.style.display = 'flex'; return; }
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false });
-        if (!$('live-camera-modal').classList.contains('open') || $('live-camera-modal').classList.contains('editing')) { stopCameraStream(); return; }
-        video.srcObject = cameraStream; video.style.display = 'block'; fallback.style.display = 'none';
-      } catch (err) { video.style.display = 'none'; fallback.style.display = 'flex'; }
-    }
-    function stopCameraStream() { if (cameraStream) { cameraStream.getTracks().forEach((t) => t.stop()); cameraStream = null; } }
-    async function flipCamera() { currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment'; await startCameraStream(); }
-    function captureCameraPhoto() {
-      const video = $('camera-video'), canvas = $('camera-canvas');
-      if (video.style.display === 'none' || !video.videoWidth) { useDemoCameraShot(); return; }
-      const k = Math.min(1, 900 / Math.max(video.videoWidth, video.videoHeight));
-      canvas.width = Math.round(video.videoWidth * k); canvas.height = Math.round(video.videoHeight * k);
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      showCapturedImagePreview(canvas.toDataURL('image/jpeg', 0.8));
-    }
-    async function handleCameraFallbackFile(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try { showCapturedImagePreview(await fileToDataUrl(file, 900, 0.8)); } catch (er) { showToast('تعذّر قراءة الصورة', 'err'); }
-      e.target.value = '';
-    }
-    function useDemoCameraShot() {
-      const fam = currentAccount ? getFam(currentAccount.familyId) : null;
-      const e = fam?.products?.[0]?.emoji || CAT_EMOJI[fam?.category] || '🍰';
-      SC.emoji = e;
-      const shots = fam ? [catPhoto(fam.category), ...fam.products.map((p) => p.image).filter(Boolean)] : [];
-      const pool = shots.length ? shots : ['images/cat-sweets.jpg', 'images/pj-3.jpg', 'images/pj-5.jpg', 'images/pq-4.jpg'];
-      showCapturedImagePreview(pool[Math.floor(Math.random() * pool.length)]);
-    }
-    function useColorBackground() {
-      const fam = currentAccount ? getFam(currentAccount.familyId) : null;
-      SC.image = null; capturedImageDataUrl = null;
-      SC.bgIdx = (SC.bgIdx + ($('live-camera-modal').classList.contains('editing') ? 1 : 0)) % BG_PRESETS.length;
-      SC.bg = BG_PRESETS[SC.bgIdx];
-      SC.emoji = CAT_EMOJI[fam?.category] || '✨';
-      if (!SC.text) { SC.text = 'جديد اليوم ✨'; $('snap-caption-input').value = SC.text; }
-      enterCreatorEdit();
-    }
-    function showCapturedImagePreview(dataUrl) {
-      capturedImageDataUrl = dataUrl; SC.image = dataUrl;
-      enterCreatorEdit();
-    }
-    function enterCreatorEdit() {
-      stopCameraStream();
-      const m = $('live-camera-modal');
-      m.classList.add('editing'); m.classList.remove('previewing'); SC.preview = false;
-      $('sc-title').textContent = 'حرّر قصتك';
-      $('camera-video').style.display = 'none'; $('camera-canvas').style.display = 'none'; $('camera-fallback-box').style.display = 'none';
-      $('sc-canvas').hidden = false;
-      $('sc-flip').hidden = true;
-      $('camera-capture-controls').style.display = 'none';
-      $('camera-publish-controls').style.display = 'flex';
-      $('sc-guest').hidden = !!currentAccount;
-      $('sc-publish').textContent = currentAccount ? 'نشر القصة' : 'سجّل متجرك للنشر';
-      $('sc-colors').innerHTML = TEXT_COLORS.map((c) => `<button class="sc-color" style="background:${c}" data-c="${c}" onclick="scSet('textColor','${c}')" aria-label="لون ${c}"></button>`).join('')
-        + `<button class="sc-chip" onclick="useColorBackground()" aria-label="تغيير الخلفية">🎨 خلفية</button>`;
-      $('sc-stickers').innerHTML = STICKER_SET.map((e) => `<button class="sc-st" onclick="scAddSticker('${e}')" aria-label="ملصق ${e}">${e}</button>`).join('');
-      const prods = currentAccount ? (currentAccount.products || []) : [];
-      const tier = currentAccount ? (SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free) : null;
-      const canNew = currentAccount && prods.length < tier.maxProducts;
-      $('sc-product').innerHTML = `<option value="">🏷️ بدون ملصق سعر</option>` + prods.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)}</option>`).join('')
-        + (canNew ? `<option value="__new">＋ منتج جديد بملصق سعر</option>` : '');
-      if (!SC.productId && prods[0]) SC.productId = prods[0].id;
-      $('sc-product').value = SC.productId;
-      $('sc-newprod').hidden = SC.productId !== '__new';
-      scRender();
-    }
-    function scSet(k, v) { SC[k] = v; scRender(); }
-    function scAddSticker(e) {
-      if (SC.stickers.length >= 8) { showToast('الحد الأقصى 8 ملصقات', 'err'); return; }
-      SC.stickers.push({ e, x: 22 + Math.random() * 56, y: 28 + Math.random() * 26 });
-      scRender();
-    }
-    function scPickProduct(v) { SC.productId = v; $('sc-newprod').hidden = v !== '__new'; if (v === '__new') setTimeout(() => $('snap-new-name').focus(), 20); scRender(); }
-    function scFam() {
-      const fam = currentAccount ? getFam(currentAccount.familyId) : null;
-      return fam || { id: 'preview', name: 'متجرك', category: 'sweets', products: [], distanceKm: 0, emoji: '🏠' };
-    }
-    function scProduct() {
-      if (SC.productId === '__new') {
-        const name = $('snap-new-name').value.trim() || 'منتج جديد';
-        return { id: '__new', name, price: clamp(Number($('snap-price-input').value) || 25, 1, 5000) };
-      }
-      return currentAccount ? (currentAccount.products || []).find((p) => p.id === SC.productId) || null : null;
-    }
-    function scItem() {
-      return { id: 'sc-preview', media: SC.image || '', bg: SC.image ? null : SC.bg, emoji: SC.emoji, text: SC.text.trim(), textColor: SC.textColor, textBg: SC.textBg, textY: SC.textY, stickers: SC.stickers, tag: SC.tag };
-    }
-    function scRender() {
-      const fam = scFam(), prod = scProduct();
-      let html = storyItemHTML(fam, scItem(), { edit: !SC.preview, prod });
-      if (SC.preview) {
-        html += `<div class="sc-chrome" aria-hidden="true"><div><div class="sv-bars"><div class="sv-bar"><i style="width:35%"></i></div></div>
-          <div class="sc-chrome-head"><span class="sv-avatar">${imgAvatar(fam, '')}</span><b>${esc(fam.name)}</b><small>الآن</small></div></div>
-          <div class="sc-chrome-foot">${$('sc-caption').value.trim() ? `<p>${esc($('sc-caption').value.trim())}</p>` : ''}${prod ? `<div class="sc-chrome-btns"><span>🛒 أضف للسلة</span><span class="wa">💬 اطلب واتساب</span></div>` : ''}<div class="sc-chrome-reply">رد على القصة…</div></div></div>`;
-      }
-      $('sc-canvas').innerHTML = html;
-      document.querySelectorAll('#sc-colors .sc-color').forEach((b) => b.classList.toggle('on', b.dataset.c === SC.textColor));
-      const tb = $('sc-textbg'); tb.classList.toggle('on', SC.textBg); tb.setAttribute('aria-pressed', SC.textBg);
-    }
-    function toggleStoryPreview() {
-      SC.preview = !SC.preview;
-      $('live-camera-modal').classList.toggle('previewing', SC.preview);
-      $('sc-preview-btn').textContent = SC.preview ? '✎ تعديل' : '👁 معاينة';
-      $('sc-title').textContent = SC.preview ? 'معاينة القصة' : 'حرّر قصتك';
-      scRender();
-    }
-    // سحب النص/الملصقات/ملصق السعر داخل المحرر
-    function setupCreatorDrag() {
-      const root = $('sc-canvas');
-      let el = null, kind = '', moved = false, sx = 0, sy = 0;
-      root.addEventListener('pointerdown', (e) => {
-        if (SC.preview) return;
-        const t = e.target.closest('[data-drag]');
-        if (!t) return;
-        el = t; kind = t.dataset.drag; moved = false; sx = e.clientX; sy = e.clientY;
-        try { root.setPointerCapture(e.pointerId); } catch (er) {}
-        e.preventDefault();
-      });
-      root.addEventListener('pointermove', (e) => {
-        if (!el) return;
-        if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 6) moved = true;
-        if (!moved) return;
-        const r = root.getBoundingClientRect();
-        const x = clamp(((e.clientX - r.left) / r.width) * 100, 4, 96), y = clamp(((e.clientY - r.top) / r.height) * 100, 6, 92);
-        el.style.top = y + '%';
-        if (kind !== 'text') el.style.left = x + '%';
-        if (kind === 'text') SC.textY = y;
-        else if (kind === 'tag') SC.tag = { x, y };
-        else { const s = SC.stickers[+el.dataset.i]; if (s) { s.x = x; s.y = y; } }
-      });
-      const up = () => {
-        if (!el) return;
-        if (!moved && kind === 'sticker') { SC.stickers.splice(+el.dataset.i, 1); scRender(); showToast('أُزيل الملصق'); }
-        el = null;
-      };
-      root.addEventListener('pointerup', up);
-      root.addEventListener('pointercancel', up);
-    }
-    async function retakeCameraPhoto() {
-      const keep = { text: SC.text, textColor: SC.textColor, textBg: SC.textBg, stickers: SC.stickers, productId: SC.productId };
-      SC = Object.assign(SC_DEFAULT(), keep);
-      resetCameraUI();
-      $('snap-caption-input').value = SC.text;
-      await startCameraStream();
-    }
-
-    async function publishCapturedStory() {
-      if (!currentAccount) {
-        closeLiveCamera(); switchTab('profile');
-        showToast('سجّل متجرك مجاناً من «حسابي» لتنشر القصص وتبيع منها', 'err');
-        return;
-      }
-      ensureAccountStoreFields(currentAccount);
-      const now = Date.now();
-      const btn = $('sc-publish'); btn.disabled = true;
-      try {
-        let media = '';
-        if (SC.image) media = SC.image.startsWith('data:') ? await shrinkDataUrl(SC.image, 720, 0.74) : SC.image;
-        let productId = SC.productId === '__new' ? '' : SC.productId;
-        if (SC.productId === '__new') {
-          const tier = SUBSCRIPTION_TIERS[currentAccount.tierId] || SUBSCRIPTION_TIERS.free;
-          const name = $('snap-new-name').value.trim();
-          const price = clamp(Number($('snap-price-input').value) || 0, 0, 5000);
-          if (name.length < 2 || price < 1) { showToast('اكتب اسم المنتج وسعره لملصق السعر', 'err'); $('snap-new-name').focus(); return; }
-          if (currentAccount.products.length >= tier.maxProducts) { showToast(`وصلت للحد الأقصى (${tier.maxProducts} منتجات) في باقتك`, 'err'); return; }
-          productId = 'up-' + now;
-          currentAccount.products.unshift({ id: productId, name: name.slice(0, 40), price, image: media || '', emoji: SC.emoji, desc: $('sc-caption').value.trim(), available: true, pinned: false });
-        }
-        const st = {
-          id: 'st-' + now, ts: now, media, emoji: SC.emoji, bg: media ? null : SC.bg,
-          caption: $('sc-caption').value.trim() || SC.text.trim() || 'جديد من متجرنا ✨',
-          text: SC.text.trim(), textColor: SC.textColor, textBg: SC.textBg, textY: Math.round(SC.textY),
-          stickers: SC.stickers.map((s) => ({ e: s.e, x: Math.round(s.x), y: Math.round(s.y) })),
-          productId: productId || '', tag: productId ? { x: Math.round(SC.tag.x), y: Math.round(SC.tag.y) } : null, views: 0, reacts: {}
-        };
-        currentAccount.stories = (currentAccount.stories || []).filter((s) => now - (s.ts || now) < STORY_TTL);
-        currentAccount.stories.unshift(st);
-        currentAccount.stories = currentAccount.stories.slice(0, 12);
-        if (!persistAccount()) { currentAccount.stories.shift(); return; }
-        syncRegisteredFamilyToMap();
-        closeLiveCamera();
-        if (typeof refreshAllViews === 'function') refreshAllViews();
-        refreshStorySurfaces();
-        switchTab('home'); setHomeSeg('favs');
-        showToast('تم نشر قصتك ✓ — تظهر لكل المتابعين لمدة 24 ساعة');
-      } finally { btn.disabled = false; }
-    }
-    function closeLiveCamera() { stopCameraStream(); closeModalEl('live-camera-modal'); }
-
     // ---------- قصص التاجر: المشاهدات والتفاعلات ----------
     function deleteMyStory(id) {
       if (!currentAccount) return;
@@ -661,7 +424,8 @@
     }
     function myStoriesPanelHtml(acc) {
       const fam = getFam(acc.familyId);
-      const list = (acc.stories || []).filter((s) => Date.now() - (s.ts || 0) < STORY_TTL);
+      const list = (acc.stories || []).filter((s) => s.status !== 'draft' && storyAlive(s));
+      const drafts = (acc.stories || []).filter((s) => s.status === 'draft');
       const tot = list.reduce((a, s) => { const x = storyStats(s); a.v += x.views; a.r += x.total; return a; }, { v: 0, r: 0 });
       return `<div class="panel-box my-stories">
         <div class="row between"><b class="h3">📸 قصصي (${list.length})</b><button class="btn btn-emerald sm" onclick="openLiveCamera()">＋ قصة جديدة</button></div>
@@ -673,11 +437,13 @@
             <button class="ms-thumb" onclick="openStoryViewer('${fam.id}','${esc(s.id)}')" aria-label="معاينة القصة">${storyItemHTML(fam, s, { thumb: true })}</button>
             <div class="grow">
               <div class="small ell"><b>${esc(s.text || s.caption || 'قصة')}</b></div>
-              <div class="tiny muted">${timeAgo(s.ts)} • تنتهي بعد ${Math.max(1, Math.round((STORY_TTL - (Date.now() - s.ts)) / 3600000))} س${p ? ` • 🏷️ ${esc(p.name)}` : ''}</div>
+              <div class="tiny muted">${timeAgo(s.ts)} • تنتهي بعد ${Math.max(1, Math.round(((s.expiresAt || (s.ts + STORY_TTL)) - Date.now()) / 3600000))} س${p ? ` • 🏷️ ${esc(p.name)}` : ''}${s.showInTimeline !== false && p ? ' • في جدول اليوم' : ''}</div>
+              ${batchOf(s) ? `<div class="ms-batch">${batchBarHtml(s)}<div class="d1-stepper"><button onclick="adjustStoryLeft('${esc(s.id)}', -1)" aria-label="بيع واحد (إنقاص المتبقي)">${IC('minus', 13, 2.5)}</button><span class="q h">${batchOf(s).left}</span><button class="plus" onclick="adjustStoryLeft('${esc(s.id)}', 1)" aria-label="زيادة المتبقي">${IC('plus', 13, 2.5)}</button></div></div>` : ''}
               <div class="ms-stats"><span class="ms-views">👁 ${x.views}</span>${rx.length ? rx.map(([e, n]) => `<span>${e} ${n}</span>`).join('') : '<span class="tiny muted">لا تفاعلات بعد</span>'}</div>
             </div>
             <button class="x-btn sm" onclick="deleteMyStory('${esc(s.id)}')" aria-label="حذف القصة">🗑</button>
           </div>`;
-        }).join('')}</div>` : `<p class="small muted">لا توجد قصص نشطة. انشر قصة بملصق سعر ليشتري متابعوك مباشرة منها.</p>`}
+        }).join('')}</div>` : `<p class="small muted">لا توجد قصص نشطة. انشر قصة مرتبطة بمنتج لتظهر في جدول اليوم.</p>`}
+        ${drafts.length ? `<div class="ms-drafts"><b class="small">المسودات (${drafts.length})</b>${drafts.map((s) => `<div class="ms-item draft" data-story="${esc(s.id)}"><div class="grow small"><b>${esc(s.text || s.caption || 'مسودة')}</b><div class="tiny muted">${timeAgo(s.ts)}</div></div><button class="d1-btn saffron sm" onclick="publishDraft('${esc(s.id)}')">نشر</button><button class="x-btn sm" onclick="deleteMyStory('${esc(s.id)}')" aria-label="حذف المسودة">🗑</button></div>`).join('')}</div>` : ''}
       </div>`;
     }

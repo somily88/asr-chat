@@ -5,18 +5,35 @@
     </div>
 
     <!-- ==================== تفاصيل المنتج ==================== -->
-    <div id="product-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج" onclick="if(event.target===this) closeProduct()">
-      <div class="bottom-sheet" id="product-sheet"></div>
+    <div id="product-modal" class="drawer-backdrop d1-full" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">
+      <div class="d1-page" id="product-sheet"></div>
     </div>
 
     <!-- ==================== السلة ==================== -->
-    <div id="cart-modal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="سلة الطلبات" onclick="if(event.target===this) closeCartModal()">
-      <div class="bottom-sheet" id="cart-sheet" style="max-height:90dvh;">
-        <div class="row between">
-          <h3 class="h2">سلة الطلبات</h3>
-          <button onclick="closeCartModal()" class="x-btn" aria-label="إغلاق السلة">✕</button>
+    <div id="cart-modal" class="drawer-backdrop d1-full" role="dialog" aria-modal="true" aria-label="سلة اليوم">
+      <div class="d1-page" id="cart-sheet">
+        <div class="d1-pagehead">
+          <button onclick="closeCartModal()" class="x-btn d1-back" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <h2 class="d1-ptitle">سلة اليوم</h2>
+          <button class="d1-link muted" id="cart-clear" onclick="clearCart()">تفريغ</button>
         </div>
-        <div id="cart-body" class="col" style="overflow-y:auto; min-height:0;"></div>
+        <div id="cart-body" class="d1-pagebody"></div>
+        <div id="cart-bar" class="d1-totalbar" hidden>
+          <div class="tb-txt"><small id="cart-bar-label">الإجمالي</small><b id="cart-bar-total">0 ر.س</b></div>
+          <button id="cart-send-all" class="d1-btn saffron lg" onclick="sendAllOrders()">أرسل الطلبات <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== جدول اليوم (صفحة كاملة) ==================== -->
+    <div id="timeline-page" class="drawer-backdrop d1-full" role="dialog" aria-modal="true" aria-label="قصص ودفعات الأسر">
+      <div class="d1-page">
+        <div class="d1-pagehead">
+          <button onclick="closeTimelinePage()" class="tlp-close d1-back" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <div class="grow"><h2 class="d1-ptitle">قصص ودفعات الأسر</h2><small id="tlp-sub" class="d1-psub"></small></div>
+          <button class="d1-iconbtn" onclick="openFilters()" aria-label="الفلاتر"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+        </div>
+        <div id="timeline-page-body" class="d1-pagebody"></div>
       </div>
     </div>
 
@@ -43,6 +60,7 @@
           <div class="field-group"><label class="field-label" for="pe-avail">التوفر</label>
             <select id="pe-avail" class="dark-input"><option value="1">متوفر</option><option value="0">غير متوفر حالياً</option></select></div>
         </div>
+        <div id="pe-options" class="pe-options"></div>
         <div class="field-group"><label class="field-label" for="pe-desc">وصف قصير</label>
           <textarea id="pe-desc" maxlength="160" placeholder="المكونات، الحجم، مدة التجهيز…" class="dark-input"></textarea></div>
         <label class="upload-box" for="pe-file">

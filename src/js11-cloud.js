@@ -60,9 +60,11 @@
     function storyFromRow(r) {
       const ov = r.overlay || {};
       const ts = r.is_demo && ov.minsAgo != null ? Date.now() - ov.minsAgo * MIN : Date.parse(r.created_at);
-      return { ...ov, id: r.id, media: r.media_url || '', productId: r.product_id || '', ts, views: (ov.views || 0) + (r.views_count || 0), cloud: true };
+      return { ...ov, id: r.id, media: r.media_url || '', productId: r.product_id || '', ts, views: (ov.views || 0) + (r.views_count || 0), cloud: true,
+        qtyTotal: r.qty_total ?? ov.qtyTotal ?? null, qtyLeft: r.qty_left ?? ov.qtyLeft ?? null, readyAt: r.ready_at ? Date.parse(r.ready_at) : null,
+        showInTimeline: r.show_in_timeline !== false, status: r.status || 'published', expiresAt: r.is_demo ? null : Date.parse(r.expires_at) };
     }
-    const prodFromRow = (p) => ({ id: p.id, name: p.name, price: Number(p.price), image: p.image_url || '', desc: p.description || '', emoji: p.emoji || '', available: p.available !== false, pinned: !!p.pinned, sort: p.sort || 0 });
+    const prodFromRow = (p) => ({ id: p.id, name: p.name, price: Number(p.price), image: p.image_url || '', desc: p.description || '', emoji: p.emoji || '', available: p.available !== false, pinned: !!p.pinned, sort: p.sort || 0, options: normOptions(p.options) });
     const normCoupons = (arr) => (Array.isArray(arr) ? arr : []).map((c, i) => ({ id: c.id || 'cpn-' + i, code: String(c.code || ''), discountPercent: Number(c.discountPercent ?? c.pct) || 10, active: c.active !== false }));
     function famFromRow(row, prods, stories) {
       const base = SEED_BY_ID[row.id] || {};
@@ -89,7 +91,7 @@
       if (!snap || !Array.isArray(snap.stores) || !snap.stores.length) return false;
       const prodsBy = {}, storiesBy = {};
       (snap.products || []).forEach((p) => { (prodsBy[p.store_id] = prodsBy[p.store_id] || []).push(prodFromRow(p)); });
-      (snap.stories || []).forEach((s) => { if (s.is_demo || Date.parse(s.expires_at) > Date.now()) (storiesBy[s.store_id] = storiesBy[s.store_id] || []).push(storyFromRow(s)); });
+      (snap.stories || []).forEach((s) => { if ((s.status || 'published') === 'published' && (s.is_demo || Date.parse(s.expires_at) > Date.now())) (storiesBy[s.store_id] = storiesBy[s.store_id] || []).push(storyFromRow(s)); });
       familiesData = snap.stores.map((r) => famFromRow(r, prodsBy[r.id] || [], (storiesBy[r.id] || []).sort((a, b) => a.ts - b.ts)));
       if (currentAccount) syncRegisteredFamilyToMap();
       return true;
@@ -179,7 +181,7 @@
         familyId: s.id, storeName: s.name, phone: localPhone(s.whatsapp || cloudProfile?.phone), category: s.category, categoryLabel: CAT_LABEL[s.category],
         district: s.district, verified: !!s.verified, tierId: s.tier || 'free', pdfFileName: s.pdf_file_name || '—', avatar: s.avatar_url || '',
         bio: s.bio, hours: s.hours, offersDelivery: !!s.offers_delivery, deliveryFee: Number(s.delivery_fee), freeFrom: Number(s.free_from), minOrder: Number(s.min_order),
-        prep: s.prep, paused: !!s.paused, followers: s.followers_count || 0, coupons: normCoupons(s.coupons), isDemo: !!s.is_demo,
+        prep: s.prep, paused: !!s.paused, followers: s.followers_count || 0, coupons: [], couponsEnabled: s.coupons_enabled !== false, isDemo: !!s.is_demo,
         products: prods.map(prodFromRow), stories: stories.map(storyFromRow),
         analytics: prevA?.analytics || { storyViews: stories.reduce((n, x) => n + (x.views_count || 0), 0), cardClicks: 0, ordersCount: 0, followerBroadcasts: 0 },
         cloud: true, cloudProductIds: prods.map((p) => p.id), cloudStoryIds: stories.map((x) => x.id), createdAt: Date.parse(s.created_at)
@@ -189,11 +191,14 @@
       const { data: stores } = await sb.from('stores').select('*').eq('owner_id', cloudUser.id).limit(1);
       const s = stores && stores[0];
       if (!s) return null;
-      const [pr, st] = await Promise.all([
+      const [pr, st, cp] = await Promise.all([
         sb.from('products').select('*').eq('store_id', s.id).order('sort'),
-        sb.from('stories').select('*').eq('store_id', s.id).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false })
+        sb.from('stories').select('*').eq('store_id', s.id).or(`expires_at.gt.${new Date().toISOString()},status.eq.draft`).order('created_at', { ascending: false }),
+        sb.from('store_coupons').select('*').eq('store_id', s.id).order('created_at', { ascending: false })
       ]);
-      return accountFromStore(s, pr.data || [], st.data || []);
+      const acc = accountFromStore(s, pr.data || [], st.data || []);
+      acc.coupons = (cp.data || []).map(couponFromRow);
+      return acc;
     }
     async function afterCloudLogin(silent) {
       try {
@@ -261,6 +266,33 @@
     // ---------- مزامنة متجر التاجر (عند كل حفظ) ----------
     let pushTimer = 0, pushBusy = false, pushAgain = false;
     function scheduleCloudPush() { if (!cloudOn() || !currentAccount?.cloud) return; clearTimeout(pushTimer); pushTimer = setTimeout(cloudPushAccount, 400); }
+    function storyRowFields(st, keepP) {
+      const { id, media, productId, ts, cloud, qtyTotal, qtyLeft, readyAt, showInTimeline, status, expiresAt, dirty, views, ...ov } = st;
+      const qt = Number.isFinite(+qtyTotal) && qtyTotal !== null && qtyTotal !== '' ? clamp(Math.round(+qtyTotal), 0, 9999) : null;
+      const ql = qt === null ? null : clamp(Math.round(+(qtyLeft ?? qt)), 0, qt);
+      const maxExp = (ts || Date.now()) + 48 * 60 * MIN;
+      return {
+        media_url: media || '', media_type: media ? 'image' : 'none', overlay: { ...ov, views: 0 }, product_id: keepP.has(productId) ? productId : null,
+        qty_total: qt, qty_left: ql, ready_at: readyAt ? new Date(readyAt).toISOString() : null, show_in_timeline: showInTimeline !== false,
+        status: status === 'draft' ? 'draft' : 'published', expires_at: new Date(Math.min(expiresAt || (Date.now() + 24 * 60 * MIN), maxExp)).toISOString()
+      };
+    }
+    // ---------- كوبونات المتجر (جدول خاص بالمالك) ----------
+    const couponFromRow = (r) => ({ id: r.id, code: r.code, kind: r.kind, value: Number(r.value), minOrder: r.min_order == null ? 0 : Number(r.min_order),
+      expiresAt: r.expires_at || '', maxUses: r.max_uses || 0, uses: r.uses || 0, active: r.active !== false, cloud: true });
+    async function cloudSaveCoupon(c) {
+      if (!cloudOn() || !currentAccount?.cloud) return true;
+      const row = { code: c.code, kind: c.kind, value: c.value, min_order: c.minOrder || null, expires_at: c.expiresAt || null, max_uses: c.maxUses || null, active: c.active !== false };
+      const r = c.cloud ? await sb.from('store_coupons').update(row).eq('id', c.id) : await sb.from('store_coupons').insert({ id: c.id, store_id: currentAccount.familyId, ...row });
+      if (r.error) { showToast(/duplicate|unique/i.test(r.error.message || '') ? 'هذا الكود مستخدم مسبقاً في متجرك' : 'تعذّر حفظ الكوبون على الخادم', 'err'); return false; }
+      c.cloud = true; return true;
+    }
+    async function cloudDeleteCoupon(id) { if (cloudOn() && currentAccount?.cloud) await sb.from('store_coupons').delete().eq('id', id); }
+    async function cloudRefreshCoupons() {
+      if (!cloudOn() || !currentAccount?.cloud) return;
+      const { data } = await sb.from('store_coupons').select('*').eq('store_id', currentAccount.familyId).order('created_at', { ascending: false });
+      if (data) { currentAccount.coupons = data.map(couponFromRow); lsSet(KEY_ACCOUNTS, accounts); if ($('view-profile').classList.contains('active')) renderProfileView(); }
+    }
     async function cloudPushAccount() {
       const a = currentAccount;
       if (!cloudOn() || !a || !a.cloud) return;
@@ -271,13 +303,13 @@
         const row = {
           name: a.storeName, category: a.category, subtitle: `${a.categoryLabel} • ${a.district}`, bio: a.bio || '', avatar_url: a.avatar || '', district: a.district,
           offers_delivery: !!a.offersDelivery, delivery_fee: a.deliveryFee || 0, free_from: a.freeFrom || 0, min_order: a.minOrder || 0, prep: a.prep || '',
-          coupons: a.coupons || [], whatsapp: /^9665\d{8}$/.test(waNumber(a.phone)) ? waNumber(a.phone) : '', hours: a.hours, paused: !!a.paused, tier: a.tierId || 'free', pdf_file_name: a.pdfFileName || ''
+          coupons: [], coupons_enabled: a.couponsEnabled !== false, whatsapp: /^9665\d{8}$/.test(waNumber(a.phone)) ? waNumber(a.phone) : '', hours: a.hours, paused: !!a.paused, tier: a.tierId || 'free', pdf_file_name: a.pdfFileName || ''
         };
         let r = await sb.from('stores').update(row).eq('id', a.familyId);
         if (r.error) throw r.error;
         // المنتجات
         for (const p of a.products) p.image = await ensureUploaded(p.image, 'product', p.id);
-        const prows = a.products.map((p, i) => ({ id: p.id, store_id: a.familyId, name: String(p.name).slice(0, 60), price: Number(p.price) || 0, image_url: p.image || '', description: p.desc || '', emoji: p.emoji || '', available: p.available !== false, pinned: !!p.pinned, sort: i }));
+        const prows = a.products.map((p, i) => ({ id: p.id, store_id: a.familyId, name: String(p.name).slice(0, 60), price: Number(p.price) || 0, image_url: p.image || '', description: p.desc || '', emoji: p.emoji || '', available: p.available !== false, pinned: !!p.pinned, sort: i, options: cleanOptionsForSave(p.options) }));
         if (prows.length) { r = await sb.from('products').upsert(prows, { onConflict: 'id' }); if (r.error) throw r.error; }
         const keepP = new Set(a.products.map((p) => p.id));
         const delP = (a.cloudProductIds || []).filter((id) => !keepP.has(id));
@@ -287,10 +319,16 @@
         const known = new Set(a.cloudStoryIds || []);
         for (const st of a.stories.filter((s) => !known.has(s.id))) {
           st.media = await ensureUploaded(st.media, 'story', st.id);
-          const { id, media, productId, ts, cloud, ...ov } = st;
-          r = await sb.from('stories').insert({ id, store_id: a.familyId, media_url: media || '', media_type: media ? 'image' : 'none', overlay: ov, product_id: keepP.has(productId) ? productId : null });
+          r = await sb.from('stories').insert({ id: st.id, store_id: a.familyId, ...storyRowFields(st, keepP) });
           if (r.error) throw r.error;
-          known.add(id);
+          known.add(st.id); st.dirty = false;
+        }
+        // قصص موجودة تغيّرت (نشر مسودة، تعديل الكمية المتبقية…)
+        for (const st of a.stories.filter((s) => known.has(s.id) && s.dirty)) {
+          st.media = await ensureUploaded(st.media, 'story', st.id);
+          r = await sb.from('stories').update(storyRowFields(st, keepP)).eq('id', st.id);
+          if (r.error) throw r.error;
+          st.dirty = false;
         }
         const keepS = new Set(a.stories.map((s) => s.id));
         const delS = [...known].filter((id) => !keepS.has(id));
@@ -311,7 +349,7 @@
       const lat = HOME_LAT + (Math.sin(ang) * km) / 111.32, lng = HOME_LNG + (Math.cos(ang) * km) / (111.32 * Math.cos(HOME_LAT * Math.PI / 180));
       const { data, error } = await sb.from('stores').insert({
         owner_id: cloudUser.id, name: storeName, category, district, subtitle: `${CAT_LABEL[category]} • ${district}`, whatsapp: waNumber(phone),
-        lat, lng, pdf_file_name: pdfName || '', coupons: [{ id: 'cpn-default', code: 'OSAR15', discountPercent: 15, active: true }],
+        lat, lng, pdf_file_name: pdfName || '', coupons: [],
         bio: 'أسرة منتجة — نجهّز طلباتكم بكل حب.', prep: 'من 30 إلى 45 دقيقة'
       }).select().single();
       if (error) return { error: 'تعذّر إنشاء المتجر' };
@@ -348,10 +386,20 @@
         else if (rc && pending.length) { pending.forEach((m) => { if (!rc.msgs.some((x) => x.id === m.id)) rc.msgs.push(m); }); rc.msgs.sort((a, b) => a.ts - b.ts); }
       });
       fresh.forEach((c) => { const l = c.msgs[c.msgs.length - 1]; if (l && l.from === 'store' && l.ts <= Date.now() && pendingReplies[c.id]) { clearTimeout(pendingReplies[c.id]); delete pendingReplies[c.id]; } });
+      // رسائل واردة جديدة وصلت عبر إعادة التحميل (قد تسبق حدث INSERT اللحظي) → نفس التنبيه والصوت
+      const known = new Set((MS.convos || []).flatMap((c) => c.msgs.map((m) => m.id)));
+      let incoming = 0;
+      if (convoLoadedOnce) fresh.forEach((c) => {
+        const role = roleIn(c), viewing = CH.open && CH.convoId === c.id && !document.hidden;
+        c.msgs.forEach((m) => { if (!known.has(m.id) && m.from !== role && Date.now() - m.ts < 120000) { incoming++; if (viewing) m.read = true; } });
+      });
+      convoLoadedOnce = true;
       MS = { v: 1, seeded: true, convos: fresh };
       saveMsgs();
       refreshMessagingUI();
+      if (incoming) { playNotify(); if (CH.open) cloudSyncMsgs(); }
     }
+    let convoLoadedOnce = false;
     let msgSyncBusy = false, msgSyncAgain = false;
     async function cloudSyncMsgs() {
       if (!cloudOn()) return;

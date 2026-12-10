@@ -2,21 +2,6 @@
     // ==================================================================
     //  الرئيسية: قائمة الأسر / المفضلة — ملف الأسرة — تفاصيل المنتج
     // ==================================================================
-    function setHomeSeg(seg) { S.homeSeg = seg; saveState(); renderHomePanel(); }
-
-    function renderHomePanel() {
-      const panel = $('home-panel');
-      if (!panel) return;
-      const activeOrders = S.orders.filter((o) => !['delivered', 'cancelled'].includes(o.status)).length;
-      [['families', 'seg-families', 'الأسر', 0], ['favs', 'seg-favs', 'أتابعهم', S.follows.length], ['orders', 'seg-orders', 'طلباتي', activeOrders]].forEach(([k, id, label, n]) => {
-        const b = $(id); b.classList.toggle('active', S.homeSeg === k); b.setAttribute('aria-selected', S.homeSeg === k);
-        b.innerHTML = `${label}${n ? `<small class="u-count">${n}</small>` : ''}`;
-      });
-      if (S.homeSeg === 'favs') panel.innerHTML = favsHtml();
-      else if (S.homeSeg === 'orders') panel.innerHTML = ordersHtml();
-      else panel.innerHTML = familiesListHtml();
-    }
-
     const SORT_LABELS = { nearest: 'الأقرب', rating: 'الأعلى تقييماً', price: 'الأقل سعراً' };
     let sortMenuOpen = false;
     function toggleSortMenu(ev) { if (ev) ev.stopPropagation(); sortMenuOpen = !sortMenuOpen; renderHomePanel(); }
@@ -103,9 +88,7 @@
 
     function favsHtml() {
       const follows = S.follows.map(getFam).filter(Boolean);
-      let html = '';
-      if (follows.length) html += `<div class="row between"><div class="h3">📸 قصص من تتابعهم</div><span class="tiny muted">تختفي بعد 24 ساعة</span></div>` + followingStoriesRailHtml();
-      else html += followingStoriesRailHtml();
+      let html = follows.length ? '' : followingStoriesRailHtml();
       html += follows.length ? `<div class="h3" style="margin-top:6px;">المتاجر التي أتابعها (${follows.length})</div>` + follows.map((f) => `
         <div class="panel-box row between">
           <button class="row grow" style="background:none;border:none;color:inherit;text-align:start;cursor:pointer;padding:0;" onclick="openFamily('${f.id}')">
@@ -232,7 +215,7 @@
             <div class="info-tile"><div class="k">🧾 الحد الأدنى (توصيل)</div><div class="v">${fam.minOrder ? money(fam.minOrder) : 'لا يوجد'}</div></div>
           </div>
           ${st.paused ? `<div class="err-text">⚠️ هذه الأسرة أوقفت استقبال الطلبات مؤقتاً.</div>` : (!st.open ? `<div class="small muted">الأسرة مغلقة الآن — يمكنك إرسال طلب مسبق وسيُجهّز عند الفتح.</div>` : '')}
-          ${fam.coupons && fam.coupons.length ? `<div class="row wrap" style="gap:5px;"><span class="tiny muted">كوبون المتجر:</span>${fam.coupons.map((c) => `<button class="coupon-chip" onclick="copyCoupon('${esc(c.code)}')">${esc(c.code)} • ${c.pct}%</button>`).join('')}</div>` : ''}
+          ${fam.coupons && fam.coupons.length ? `<div class="row wrap" style="gap:5px;"><span class="tiny muted">كوبون المتجر:</span>${fam.coupons.map((c) => `<button class="coupon-chip" onclick="copyCoupon('${esc(c.code)}')">${esc(c.code)} • ${c.pct ? c.pct + '%' : ''}</button>`).join('')}</div>` : ''}
           <div class="seg" role="tablist">
             <button class="seg-btn ${famModal.tab === 'products' ? 'active' : ''}" role="tab" aria-selected="${famModal.tab === 'products'}" onclick="setFamTab('products')">المنتجات (${fam.products.length})</button>
             <button class="seg-btn ${famModal.tab === 'reviews' ? 'active' : ''}" role="tab" aria-selected="${famModal.tab === 'reviews'}" onclick="setFamTab('reviews')">التقييمات (${r.n})</button>
@@ -265,63 +248,8 @@
       showToast('شكراً لك! تم نشر تقييمك ⭐');
     }
     function copyCoupon(code) {
-      S.coupon = code; saveState();
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).catch(() => {});
-      showToast(`تم نسخ الكود ${code} وسيُطبّق في السلة`);
+      showToast(`تم نسخ الكود ${code} — الصقه في «عندك كوبون؟» داخل السلة`);
       if ($('cart-modal').classList.contains('open')) renderCart();
     }
 
-    // ---------- تفاصيل المنتج ----------
-    const prodModal = { famId: null, pid: null, qty: 1, note: '', editing: false };
-    function openProduct(famId, pid) {
-      const fam = getFam(famId), p = fam?.products.find((x) => x.id === pid);
-      if (!p) return;
-      const inCart = S.cart.find((i) => i.productId === pid && i.familyId === famId);
-      Object.assign(prodModal, { famId, pid, qty: inCart ? inCart.qty : 1, note: inCart ? inCart.note || '' : '', editing: !!inCart });
-      renderProduct();
-      openModal('product-modal', '#prod-cta');
-    }
-    function closeProduct() { prodModal.pid = null; closeModalEl('product-modal'); }
-    function renderProduct() {
-      const fam = getFam(prodModal.famId), p = fam?.products.find((x) => x.id === prodModal.pid);
-      if (!p) { closeProduct(); return; }
-      const dis = p.available === false;
-      const fav = isFav(fam.id, p.id);
-      $('product-sheet').innerHTML = `
-        <div class="sheet-grip"></div>
-        <div class="row between">
-          <button class="link-btn" onclick="openFamilyFromProduct()">${esc(fam.name)} ‹</button>
-          <div class="row"><button class="heart-btn ${fav ? 'on' : ''}" aria-pressed="${fav}" aria-label="المفضلة" onclick="toggleFav('${fam.id}','${p.id}')">${fav ? '♥' : '♡'}</button>
-          <button class="x-btn" onclick="closeProduct()" aria-label="إغلاق">✕</button></div>
-        </div>
-        ${imgProd(fam, p, 'prod-hero', p.name)}
-        <div class="row between" style="align-items:flex-start;">
-          <h3 class="h2" style="line-height:1.35;">${esc(p.name)}</h3>
-          <div class="price" style="font-size:17px; white-space:nowrap;">${money(p.price)}</div>
-        </div>
-        <div class="row wrap" style="gap:5px;">${p.pinned ? '<span class="pinned-pill">★ مميّز</span>' : ''}${dis ? '<span class="unavail-tag">غير متوفر حالياً</span>' : ''}${openBadge(fam)}<span class="tiny muted">⏱ ${esc(fam.prep || '')}</span></div>
-        ${p.desc ? `<p class="small" style="line-height:1.7; color:var(--text-soft);">${esc(p.desc)}</p>` : ''}
-        ${currentAccount && fam.id === currentAccount.familyId ? '' : `<button class="btn btn-ghost block msg-btn" onclick="chatAboutProduct('${fam.id}','${p.id}')">${ICONS.chat} مراسلة الأسرة عن هذا المنتج</button>`}
-        <div class="row between"><span class="field-label">الكمية</span>
-          <div class="stepper"><button type="button" aria-label="زيادة" onclick="prodQty(1)">+</button><span class="q" id="prod-qty" aria-live="polite">${prodModal.qty}</span><button type="button" aria-label="تقليل" onclick="prodQty(-1)">−</button></div>
-        </div>
-        <div class="field-group"><label class="field-label" for="prod-note">ملاحظات للأسرة (اختياري)</label>
-          <textarea id="prod-note" class="dark-input" maxlength="140" placeholder="مثال: بدون فلفل، أو لون الخيوط أزرق" oninput="prodModal.note=this.value">${esc(prodModal.note)}</textarea></div>
-        <button id="prod-cta" class="btn btn-emerald block" style="padding:12px;" ${dis ? 'disabled' : ''} onclick="submitProduct()">${dis ? 'غير متوفر حالياً' : ''}</button>`;
-      updateProdCta();
-    }
-    function updateProdCta() {
-      const fam = getFam(prodModal.famId), p = fam?.products.find((x) => x.id === prodModal.pid);
-      if (!p || p.available === false) return;
-      $('prod-qty').textContent = prodModal.qty;
-      $('prod-cta').textContent = `${prodModal.editing ? 'تحديث السلة' : 'أضف للسلة'} • ${money(p.price * prodModal.qty)}`;
-    }
-    function prodQty(d) { prodModal.qty = clamp(prodModal.qty + d, 1, 20); updateProdCta(); }
-    function submitProduct() {
-      if (addToCart(prodModal.famId, prodModal.pid, prodModal.qty, prodModal.note.trim(), true)) { closeProduct(); }
-    }
-    function openFamilyFromProduct() {
-      const id = prodModal.famId;
-      closeProduct();
-      if (!($('family-modal').classList.contains('open') && famModal.id === id)) openFamily(id);
-    }

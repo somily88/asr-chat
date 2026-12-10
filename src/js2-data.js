@@ -48,6 +48,59 @@
       ]
     };
 
+    // ==================================================================
+    //  خيارات المنتجات (أحجام/أعداد/أوزان/إضافات) — قوالب جاهزة للتاجر + بذور العرض
+    //  مجموعة: { id, name, type:'single'|'multi', priceMode:'set'|'add', enabled, required, items:[{id,label,price,enabled}] }
+    //  'set' = سعر الخيار يحل محل السعر الأساسي (مثل نفر/نفرين)، 'add' = يُضاف للسعر (الإضافات)
+    // ==================================================================
+    const OPTION_PRESETS = [
+      { key: 'meal', name: 'حجم الوجبة', type: 'single', priceMode: 'set', items: [['نفر', 1], ['نفرين', 1.9], ['4 أنفار', 3.6], ['6 أنفار', 5.2]] },
+      { key: 'count', name: 'العدد', type: 'single', priceMode: 'set', items: [['حبة', 0.2], ['علبة 6', 1], ['علبة 12', 1.85]] },
+      { key: 'size', name: 'الحجم', type: 'single', priceMode: 'set', items: [['صغير', 0.75], ['وسط', 1], ['كبير', 1.4]] },
+      { key: 'weight', name: 'الوزن', type: 'single', priceMode: 'set', items: [['نصف كيلو', 0.55], ['كيلو', 1]] },
+      { key: 'extras', name: 'الإضافات', type: 'multi', priceMode: 'add', items: [['صوص إضافي', 3], ['تغليف هدية', 5]] }
+    ];
+    const optGroup = (id, name, type, priceMode, items, extra = {}) => ({ id, name, type, priceMode, enabled: true, required: type === 'single', ...extra,
+      items: items.map(([label, price, enabled], i) => ({ id: id + '-' + (i + 1), label, price, enabled: enabled !== false })) });
+    const SEED_OPTIONS = {
+      'pm-1': [optGroup('g-meal', 'حجم الوجبة', 'single', 'set', [['نفر', 38], ['نفرين', 72], ['4 أنفار', 138], ['6 أنفار', 200]]),
+               optGroup('g-ext', 'الإضافات', 'multi', 'add', [['رز إضافي', 8], ['دقوس إضافي', 3], ['لبن', 4]])],
+      'pm-2': [optGroup('g-meal', 'حجم الوجبة', 'single', 'set', [['نفر', 28], ['نفرين', 54], ['4 أنفار', 105]])],
+      'pm-3': [optGroup('g-meal', 'حجم الوجبة', 'single', 'set', [['يكفي 3', 60], ['يكفي 5', 95]])],
+      'pb-1': [optGroup('g-meal', 'حجم الوجبة', 'single', 'set', [['نفر', 18], ['نفرين', 34]])],
+      'pb-3': [optGroup('g-meal', 'حجم الوجبة', 'single', 'set', [['نفر', 12], ['نفرين', 23], ['4 أنفار', 44]])],
+      'pj-1': [optGroup('g-size', 'الحجم', 'single', 'set', [['صغير', 25], ['وسط', 40], ['كبير', 60]])],
+      'pj-2': [optGroup('g-count', 'العدد', 'single', 'set', [['علبة 6', 15], ['علبة 12', 28]]),
+               optGroup('g-ext', 'الإضافات', 'multi', 'add', [['صوص جبن إضافي', 3], ['رشة مكسرات', 4]])],
+      'pj-4': [optGroup('g-size', 'الحجم', 'single', 'set', [['علبة صغيرة', 12], ['علبة وسط', 20], ['علبة كبيرة', 35]], { def: 'g-size-2' })],
+      'pj-5': [optGroup('g-count', 'العدد', 'single', 'set', [['علبة 6', 24], ['علبة 12', 45]])],
+      'pq-2': [optGroup('g-weight', 'الوزن', 'single', 'set', [['ربع كيلو', 40], ['نصف كيلو', 75], ['كيلو', 140]])],
+      'pq-3': [optGroup('g-weight', 'الوزن', 'single', 'set', [['نصف كيلو', 19], ['كيلو', 35]], { def: 'g-weight-2' })],
+      'pq-4': [optGroup('g-count', 'العدد', 'single', 'set', [['علبة 6', 15], ['علبة 12', 28]], { def: 'g-count-2' })],
+      'pk-3': [optGroup('g-meal', 'حجم الوجبة', 'single', 'set', [['4 أنفار', 45], ['6 أنفار', 65]])]
+    };
+    const SEED_PRODUCT_PATCH = {
+      'pm-1': { name: 'مندي لحم على الفحم', desc: 'لحم حاشي طري مع رز بسمتي مدخّن، يُقدَّم مع صلصة الدقوس.' },
+      'pm-2': { name: 'مضغوط دجاج' },
+      'pj-2': { desc: 'سينابون طري بصوص الجبن الكريمي، ساخن من الفرن.' },
+      'pj-4': { name: 'بسبوسة بالقشطة' },
+      'pk-3': { name: 'مطازيز باللحم' }
+    };
+    // دفعات «جدول اليوم»: الكمية المتوفرة/المتبقية + وقت الجاهزية (readyClock = اليوم، readyDay = بعد أيام)
+    const SEED_BATCH = {
+      'sj-2': { minsAgo: 6, qtyTotal: 16, qtyLeft: 6, qtyUnit: 'علب', text: 'سينابون ساخن من الفرن 🔥', textBg: 'saffron', caption: 'علبة 6 حبات · ساخنة من الفرن' },
+      'sj-1': { minsAgo: 70, qtyTotal: 8, qtyLeft: 3, qtyUnit: 'كيكات' },
+      'sm-1': { qtyTotal: 15, qtyLeft: 7, qtyUnit: 'أنفار', caption: 'قصتان من سفرة أم فهد' },
+      'sb-1': { qtyTotal: 20, qtyLeft: 12, qtyUnit: 'طبق' },
+      'sk-3': { minsAgo: 20, readyClock: '17:15', qtyTotal: 6, qtyLeft: 6, qtyUnit: 'أطباق', caption: 'مطازيز باللحم والبصل المكرمل — يكفي 4' },
+      'sb-4': { readyClock: '13:00', readyDay: 1, qtyTotal: 10, qtyLeft: 10, qtyUnit: 'علب', caption: 'ورق عنب بدبس الرمان — احجز لبكرة الظهر' }
+    };
+    function applySeedExtras(f) {
+      f.products = f.products.map((p) => ({ ...p, ...(SEED_PRODUCT_PATCH[p.id] || {}), options: JSON.parse(JSON.stringify(SEED_OPTIONS[p.id] || [])) }));
+      f.stories = (f.stories || []).map((s) => ({ showInTimeline: true, ...s, ...(SEED_BATCH[s.id] || {}) }));
+      return f;
+    }
+
     function seedFamilies() {
       const now = Date.now();
       return [
@@ -208,7 +261,9 @@
         f.followed = false;
         f.avatar = IMG('av-' + f.id);
         f.products = f.products.map((p) => ({ ...p, image: IMG(p.id) }));
-        f.stories = (STORY_SEED[f.id] || f.stories).map((s) => ({ ...s, media: s.photo ? IMG(s.photo) : (s.productId ? IMG(s.productId) : IMG('cat-' + f.category)), ts: now - (s.minsAgo || 0) * MIN }));
+        f.stories = STORY_SEED[f.id] || f.stories;
+        applySeedExtras(f);
+        f.stories = f.stories.map((s) => ({ ...s, media: s.photo ? IMG(s.photo) : (s.productId ? IMG(s.productId) : IMG('cat-' + f.category)), ts: now - (s.minsAgo || 0) * MIN }));
         f.seedReviews = f.reviews.map((r, i) => ({ id: f.id + '-r' + i, name: r.name, stars: r.stars, text: r.text, ts: now - r.minsAgo * MIN }));
         f.products = f.products.map((p) => ({ available: true, ...p }));
         return f;

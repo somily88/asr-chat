@@ -88,10 +88,10 @@
     }
 
     const DEFAULT_STATE = () => ({
-      cart: [], coupon: '', mode: 'delivery', famModes: {}, orderNote: '',
+      cart: [], famCoupons: {}, coupon: '', mode: 'delivery', famModes: {}, orderNote: '',
       customer: { name: '', address: '' },
       favorites: [], follows: ['fam-jouri'], reviews: {}, orders: [], notifs: null,
-      theme: 'dark', sort: 'nearest', openOnly: false, homeSeg: 'families', seen: [], storyStats: {}, discoverCat: 'all', discoverSort: 'new', session: null, orderSeq: 0
+      theme: 'light', sort: 'nearest', openOnly: false, homeSeg: 'near', seen: [], storyStats: {}, discoverCat: 'all', discoverSort: 'new', session: null, orderSeq: 0
     });
     let S = Object.assign(DEFAULT_STATE(), lsGet(KEY_STATE, {}));
     // تأكد من الأنواع بعد التحميل
@@ -115,10 +115,10 @@
 
     // ---------- الثيم ----------
     function applyTheme(t) {
-      S.theme = t === 'light' ? 'light' : 'dark';
+      S.theme = 'light'; // تصميم «جدول اليوم» فاتح دائماً
       document.documentElement.setAttribute('data-theme', S.theme);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', S.theme === 'light' ? '#F4F6FA' : '#0D0F14');
+      if (meta) meta.setAttribute('content', '#F4F5F9');
       const btn = $('theme-btn');
       if (btn) { btn.textContent = S.theme === 'light' ? '☾' : '☀'; btn.title = S.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'; }
       if (typeof refreshMapPalette === 'function') { refreshMapPalette(); drawCityMap(); }
