@@ -204,7 +204,7 @@
   const CLOUD = { url: 'https://ibiqyhxvvoymrgxsensp.supabase.co', key: 'sb_publishable_UWk8LJC8gDh0M5D4XzpRVA_GGfhAmXg', emailDomain: 'phone.asrchat.app' };
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const safeUrl = (u) => /^https:\/\//i.test(String(u || '')) ? esc(u) : '';
+  const safeUrl = (u) => /^(https:\/\/|images\/[\w.-]+$)/i.test(String(u || '')) ? esc(u) : '';
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Riyadh' }) : '—';
   const ago = (d) => { const s = (Date.now() - Date.parse(d)) / 1000; if (s < 60) return 'الآن'; if (s < 3600) return 'قبل ' + Math.floor(s / 60) + ' د'; if (s < 86400) return 'قبل ' + Math.floor(s / 3600) + ' س'; return 'قبل ' + Math.floor(s / 86400) + ' يوم'; };
   const num = (n) => Number(n || 0).toLocaleString('en-US');
