@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#14213D" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <title>لوحة الإدارة — أسر شات</title>
+<style>
+  @font-face { font-family: 'Cairo'; src: url('fonts/cairo.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+  @font-face { font-family: 'Changa'; src: url('fonts/changa.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+  :root { --navy:#14213D; --saf:#FF8A1F; --saf-d:#B85A00; --saf-l:#FFE9D2; --saf-xl:#FFF4E8; --mut:#6B7385; --wag:#128C4A; --line:#ECEEF4; --bd:#E1E4EC; --bg:#F4F5F9; --card:#fff; --red:#C2410C; --red-l:#FDECEC; --sh:0 6px 18px rgba(20,33,61,.09); color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--navy); }
+  body, button, input, select { font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+  h1, h2, h3, .h { font-family: 'Changa', 'Cairo', sans-serif; margin: 0; }
+  [hidden] { display: none !important; }
+  button { cursor: pointer; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 12px; height: 38px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 800; white-space: nowrap; transition: transform .12s, opacity .12s; }
+  .btn:active { transform: scale(.97); }
+  .btn.navy { background: var(--navy); color: #fff; }
+  .btn.saf { background: var(--saf); color: #fff; box-shadow: 0 8px 18px rgba(255,138,31,.3); }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1px solid var(--bd); }
+  .btn.red { background: var(--red-l); color: var(--red); }
+  .btn.green { background: #E3F5EA; color: var(--wag); }
+  .btn.sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+  .btn.lg { height: 48px; width: 100%; font-size: 15px; border-radius: 14px; }
+  .btn[disabled] { opacity: .5; pointer-events: none; }
+
+  /* ---------- الدخول ---------- */
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+  .login-card { width: 100%; max-width: 400px; background: var(--card); border-radius: 24px; box-shadow: var(--sh); padding: 28px 22px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-family: 'Changa', sans-serif; font-weight: 800; font-size: 22px; }
+  .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: #FFD60A; box-shadow: 0 0 0 4px rgba(255,214,10,.25); }
+  .brand small { font-family: 'Cairo'; font-size: 12px; font-weight: 800; color: var(--saf-d); background: var(--saf-l); border-radius: 999px; padding: 2px 10px; }
+  .login-card p.sub { color: var(--mut); font-size: 13px; margin: 6px 0 20px; }
+  label.f { display: block; font-size: 12.5px; font-weight: 800; color: var(--mut); margin: 12px 0 6px; }
+  .in { width: 100%; height: 46px; border-radius: 13px; border: 1.5px solid var(--bd); background: #fff; padding: 0 14px; font: inherit; font-size: 15px; color: var(--navy); outline: none; }
+  .in:focus { border-color: var(--saf); box-shadow: 0 0 0 4px var(--saf-xl); }
+  .msg { margin-top: 12px; font-size: 13px; font-weight: 800; border-radius: 12px; padding: 10px 12px; }
+  .msg.err { background: var(--red-l); color: var(--red); }
+  .denied { text-align: center; }
+  .denied .ico { font-size: 44px; }
+
+  /* ---------- الهيكل ---------- */
+  header.top { position: sticky; top: 0; z-index: 20; background: var(--navy); color: #fff; }
+  .top-in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+  .top-in .brand { font-size: 19px; color: #fff; }
+  .top-in .brand small { background: rgba(255,138,31,.2); color: #FFB870; }
+  .top-in .who { margin-inline-start: auto; font-size: 12px; color: #C8CEDC; display: flex; align-items: center; gap: 8px; }
+  .top-in .who .btn { height: 30px; font-size: 11.5px; background: rgba(255,255,255,.12); color: #fff; }
+  nav.tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 12px; max-width: 1180px; margin: 0 auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button { flex: none; border: none; height: 34px; border-radius: 999px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.1); color: #DDE2EE; }
+  nav.tabs button.on { background: var(--saf); color: #fff; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 60px; }
+  .sec-h { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; flex-wrap: wrap; }
+  .sec-h h2 { font-size: 20px; }
+  .sec-h .count { font-size: 12px; font-weight: 800; color: var(--saf-d); background: var(--saf-l); border-radius: 999px; padding: 2px 10px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tools .in { height: 40px; font-size: 14px; flex: 1 1 220px; }
+  .tools select.in { flex: 0 0 auto; width: auto; }
+
+  /* ---------- الإحصائيات ---------- */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 720px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 14px; position: relative; overflow: hidden; }
+  .stat .k { font-size: 12px; color: var(--mut); font-weight: 800; }
+  .stat .v { font-family: 'Changa', sans-serif; font-size: 28px; font-weight: 800; margin-top: 2px; }
+  .stat .s { font-size: 11.5px; color: var(--mut); font-weight: 700; }
+  .stat .e { position: absolute; inset-inline-end: 10px; top: 10px; font-size: 20px; opacity: .9; }
+  .stat.hl { background: var(--navy); color: #fff; } .stat.hl .k, .stat.hl .s { color: #C8CEDC; }
+  .note { background: var(--saf-xl); border: 1px dashed #FFC58F; color: var(--saf-d); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; margin: 12px 0; line-height: 1.7; }
+  .panel { background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 14px; margin-top: 14px; }
+  .panel h3 { font-size: 16px; margin-bottom: 8px; }
+  .act { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .act:first-of-type { border-top: none; }
+  .act .ai { width: 32px; height: 32px; border-radius: 10px; background: var(--saf-xl); display: grid; place-items: center; flex: none; }
+  .act .at { margin-inline-start: auto; color: var(--mut); font-size: 11.5px; white-space: nowrap; }
+
+  /* ---------- القوائم ---------- */
+  .list { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 820px) { .list { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .list.three { grid-template-columns: 1fr 1fr 1fr; } }
+  .row { background: var(--card); border-radius: 16px; box-shadow: var(--sh); padding: 12px; display: flex; gap: 12px; align-items: flex-start; }
+  .row.off { background: #FBF7F4; outline: 1.5px dashed #F3B48A; }
+  .thumb { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; background: var(--bg); flex: none; }
+  .thumb.round { border-radius: 50%; }
+  .row .body { flex: 1; min-width: 0; }
+  .row .t { font-weight: 800; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .m { color: var(--mut); font-size: 12px; font-weight: 700; margin-top: 2px; line-height: 1.6; }
+  .row .btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tag { display: inline-flex; align-items: center; height: 20px; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 800; background: var(--bg); color: var(--mut); margin-inline-end: 4px; }
+  .tag.ok { background: #E3F5EA; color: var(--wag); } .tag.bad { background: var(--red-l); color: var(--red); } .tag.saf { background: var(--saf-l); color: var(--saf-d); } .tag.navy { background: var(--navy); color: #fff; }
+  .empty { text-align: center; color: var(--mut); padding: 30px; font-weight: 700; }
+  table.tb { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.tb th { text-align: start; color: var(--mut); font-size: 11.5px; font-weight: 800; padding: 8px 6px; border-bottom: 1px solid var(--bd); }
+  table.tb td { padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tbl-wrap { background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 6px 10px; overflow-x: auto; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+  /* ---------- نافذة التأكيد + التنبيه ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(20,33,61,.45); display: grid; place-items: center; padding: 16px; }
+  .modal .box { width: 100%; max-width: 380px; background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 20px 50px rgba(20,33,61,.3); }
+  .modal h3 { font-size: 18px; }
+  .modal p { color: var(--mut); font-size: 13.5px; line-height: 1.7; margin: 8px 0 16px; }
+  .modal .acts { display: flex; gap: 8px; } .modal .acts .btn { flex: 1; height: 44px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--navy); color: #fff; font-size: 13px; font-weight: 800; border-radius: 999px; padding: 10px 18px; box-shadow: var(--sh); }
+  .toast.err { background: var(--red); }
+</style>
+</head>
+<body>
+  <!-- الدخول -->
+  <section id="login-view" class="login-wrap" hidden>
+    <form class="login-card" id="login-form" autocomplete="on">
+      <div class="brand"><span class="dot"></span>أسر شات <small>الإدارة</small></div>
+      <p class="sub">دخول المدير برقم الجوال وكلمة المرور (نفس حساب التطبيق).</p>
+      <label class="f" for="a-phone">رقم الجوال</label>
+      <input class="in ltr" id="a-phone" style="display:block;text-align:right" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required />
+      <label class="f" for="a-pass">كلمة المرور</label>
+      <input class="in" id="a-pass" type="password" autocomplete="current-password" required />
+      <div style="height:16px"></div>
+      <button class="btn saf lg" id="a-login" type="submit">دخول لوحة الإدارة</button>
+      <div class="msg err" id="login-err" hidden></div>
+    </form>
+  </section>
+
+  <!-- لا صلاحية -->
+  <section id="denied-view" class="login-wrap" hidden>
+    <div class="login-card denied">
+      <div class="ico">🔒</div>
+      <h2 class="h" style="margin:8px 0">لا تملك صلاحية</h2>
+      <p class="sub" id="denied-sub">هذا الحساب ليس حساب مدير. لوحة الإدارة متاحة للمدير فقط.</p>
+      <button class="btn navy lg" id="denied-out">تسجيل الخروج</button>
+    </div>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="app-view" hidden>
+    <header class="top">
+      <div class="top-in">
+        <div class="brand"><span class="dot"></span>أسر شات <small>الإدارة</small></div>
+        <div class="who"><span id="who-phone" class="ltr"></span><button class="btn" id="logout">خروج</button></div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="overview" class="on">📊 نظرة عامة</button>
+        <button data-tab="stores">🏪 المتاجر</button>
+        <button data-tab="products">🍲 المنتجات</button>
+        <button data-tab="stories">🎬 القصص</button>
+        <button data-tab="users">👥 المستخدمون</button>
+        <button data-tab="coupons">🏷️ الكوبونات</button>
+      </nav>
+    </header>
+    <main>
+      <div data-sec="overview">
+        <div class="sec-h"><h2>نظرة عامة</h2><button class="btn ghost sm" id="refresh">↻ تحديث</button></div>
+        <div class="stats" id="stats"></div>
+        <div class="note">ℹ️ ضغطات «اطلب عبر واتساب» والطلبات <b>غير مسجّلة</b> في قاعدة البيانات حالياً (الطلب يتم داخل واتساب)، لذلك لا تظهر لها أرقام هنا.</div>
+        <div class="panel"><h3>آخر النشاط</h3><div id="activity"></div></div>
+      </div>
+      <div data-sec="stores" hidden>
+        <div class="sec-h"><h2>المتاجر</h2><span class="count" id="stores-count"></span></div>
+        <div class="tools"><input class="in" id="stores-q" placeholder="ابحث باسم المتجر أو الحي أو الرقم…" />
+          <select class="in" id="stores-f"><option value="all">الكل</option><option value="active">النشطة</option><option value="suspended">الموقوفة</option></select></div>
+        <div class="list" id="stores-list"></div>
+      </div>
+      <div data-sec="products" hidden>
+        <div class="sec-h"><h2>المنتجات</h2><span class="count" id="products-count"></span></div>
+        <div class="tools"><input class="in" id="products-q" placeholder="ابحث باسم المنتج أو المتجر…" />
+          <select class="in" id="products-f"><option value="all">الكل</option><option value="visible">الظاهرة</option><option value="hidden">المخفية</option></select></div>
+        <div class="list three" id="products-list"></div>
+      </div>
+      <div data-sec="stories" hidden>
+        <div class="sec-h"><h2>القصص</h2><span class="count" id="stories-count"></span></div>
+        <div class="tools"><input class="in" id="stories-q" placeholder="ابحث باسم المتجر أو نص القصة…" />
+          <select class="in" id="stories-f"><option value="all">الكل</option><option value="active">النشطة</option><option value="expired">المنتهية</option><option value="draft">المسودات</option></select></div>
+        <div class="list three" id="stories-list"></div>
+      </div>
+      <div data-sec="users" hidden>
+        <div class="sec-h"><h2>المستخدمون</h2><span class="count" id="users-count"></span></div>
+        <div class="tools"><input class="in" id="users-q" placeholder="ابحث بالاسم أو الجوال…" />
+          <select class="in" id="users-f"><option value="all">الكل</option><option value="buyer">مشترون</option><option value="merchant">تجار</option></select></div>
+        <div class="tbl-wrap"><table class="tb"><thead><tr><th>الاسم</th><th>الجوال</th><th>الدور</th><th>المتجر</th><th>تاريخ الانضمام</th></tr></thead><tbody id="users-list"></tbody></table></div>
+      </div>
+      <div data-sec="coupons" hidden>
+        <div class="sec-h"><h2>الكوبونات</h2><span class="count" id="coupons-count"></span><span class="tag">عرض فقط</span></div>
+        <div class="tools"><input class="in" id="coupons-q" placeholder="ابحث بالكود أو المتجر…" /></div>
+        <div class="tbl-wrap"><table class="tb"><thead><tr><th>الكود</th><th>المتجر</th><th>الخصم</th><th>الاستخدام</th><th>الحالة</th></tr></thead><tbody id="coupons-list"></tbody></table></div>
+      </div>
+    </main>
+  </section>
+
+  <div class="modal" id="confirm" hidden><div class="box">
+    <h3 id="cf-title">تأكيد</h3><p id="cf-text"></p>
+    <div class="acts"><button class="btn ghost" id="cf-cancel">إلغاء</button><button class="btn red" id="cf-ok">تأكيد</button></div>
+  </div></div>
+  <div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+  const CLOUD = { url: 'https://ibiqyhxvvoymrgxsensp.supabase.co', key: 'sb_publishable_UWk8LJC8gDh0M5D4XzpRVA_GGfhAmXg', emailDomain: 'phone.asrchat.app' };
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => /^https:\/\//i.test(String(u || '')) ? esc(u) : '';
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Riyadh' }) : '—';
+  const ago = (d) => { const s = (Date.now() - Date.parse(d)) / 1000; if (s < 60) return 'الآن'; if (s < 3600) return 'قبل ' + Math.floor(s / 60) + ' د'; if (s < 86400) return 'قبل ' + Math.floor(s / 3600) + ' س'; return 'قبل ' + Math.floor(s / 86400) + ' يوم'; };
+  const num = (n) => Number(n || 0).toLocaleString('en-US');
+  const normPhone = (raw) => { const d = String(raw || '').replace(/[^\d]/g, ''); let n = d; if (/^05\d{8}$/.test(d)) n = '966' + d.slice(1); else if (/^5\d{8}$/.test(d)) n = '966' + d; else if (/^009665\d{8}$/.test(d)) n = d.slice(2); return /^9665\d{8}$/.test(n) ? n : null; };
+  const localPhone = (n) => /^9665\d{8}$/.test(String(n || '')) ? '0' + String(n).slice(3) : (n || '—');
+
+  if (!window.supabase) { document.body.innerHTML = '<p style="padding:30px;text-align:center">تعذّر تحميل المكتبة — تحقق من الاتصال.</p>'; return; }
+  const sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'asrchat-admin-auth' } });
+  window.sb = sb;
+  const D = { stores: [], products: [], stories: [], users: [], coupons: [], stats: null, activity: [] };
+  window.__admin = D;
+
+  function show(view) { ['login-view', 'denied-view', 'app-view'].forEach((id) => { $('#' + id).hidden = id !== view; }); document.body.dataset.view = view; }
+  let toastT = 0;
+  function toast(t, err) { const el = $('#toast'); el.textContent = t; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600); }
+  function confirmBox(title, text, okLabel, danger) {
+    return new Promise((res) => {
+      $('#cf-title').textContent = title; $('#cf-text').textContent = text; $('#cf-ok').textContent = okLabel || 'تأكيد';
+      $('#cf-ok').className = 'btn ' + (danger === false ? 'green' : 'red');
+      $('#confirm').hidden = false;
+      const done = (v) => { $('#confirm').hidden = true; $('#cf-ok').onclick = $('#cf-cancel').onclick = null; res(v); };
+      $('#cf-ok').onclick = () => done(true); $('#cf-cancel').onclick = () => done(false);
+    });
+  }
+
+  // ---------- الدخول ----------
+  async function boot() {
+    const { data } = await sb.auth.getSession();
+    if (!data?.session) { show('login-view'); return; }
+    await enter(data.session.user);
+  }
+  async function enter(user) {
+    const { data: isAdmin, error } = await sb.rpc('is_admin');
+    if (error || isAdmin !== true) { $('#denied-sub').textContent = 'الحساب ' + localPhone(String(user.email || '').split('@')[0]) + ' ليس حساب مدير. لوحة الإدارة متاحة للمدير فقط.'; show('denied-view'); return; }
+    $('#who-phone').textContent = localPhone(String(user.email || '').split('@')[0]);
+    show('app-view');
+    await loadAll();
+  }
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#login-err'); err.hidden = true;
+    const phone = normPhone($('#a-phone').value); const pass = $('#a-pass').value;
+    if (!phone) { err.textContent = 'رقم الجوال غير صحيح (مثال: 05XXXXXXXX)'; err.hidden = false; return; }
+    $('#a-login').disabled = true;
+    const { data, error } = await sb.auth.signInWithPassword({ email: phone + '@' + CLOUD.emailDomain, password: pass });
+    $('#a-login').disabled = false;
+    if (error) { err.textContent = /invalid/i.test(error.message) ? 'رقم الجوال أو كلمة المرور غير صحيحة' : 'تعذّر الدخول: ' + error.message; err.hidden = false; return; }
+    await enter(data.user);
+  });
+  async function logout() { await sb.auth.signOut(); $('#a-pass').value = ''; show('login-view'); }
+  $('#logout').onclick = logout; $('#denied-out').onclick = logout;
+
+  // ---------- التبويبات ----------
+  function setTab(tab) {
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    document.querySelectorAll('[data-sec]').forEach((s) => { s.hidden = s.dataset.sec !== tab; });
+    document.body.dataset.tab = tab; window.scrollTo(0, 0);
+  }
+  window.setTab = setTab;
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
+  $('#refresh').onclick = () => loadAll().then(() => toast('تم التحديث'));
+
+  // ---------- التحميل ----------
+  async function loadAll() {
+    const [st, ac, stores, prods, stories, users, coupons] = await Promise.all([
+      sb.rpc('admin_stats'), sb.rpc('admin_recent_activity', { p_limit: 25 }),
+      sb.from('stores').select('id,name,category,district,avatar_url,whatsapp,owner_id,is_demo,paused,suspended,suspended_at,verified,followers_count,created_at').order('created_at', { ascending: false }),
+      sb.from('products').select('id,store_id,name,price,image_url,emoji,available,hidden,created_at,stores(name)').order('created_at', { ascending: false }),
+      sb.from('stories').select('id,store_id,media_url,media_type,overlay,status,views_count,is_demo,created_at,expires_at,stores(name,avatar_url)').order('created_at', { ascending: false }),
+      sb.rpc('admin_list_users'),
+      sb.from('store_coupons').select('*,stores(name)').order('created_at', { ascending: false })
+    ]);
+    const firstErr = [st, ac, stores, prods, stories, users, coupons].find((r) => r.error);
+    if (firstErr) toast('خطأ في التحميل: ' + firstErr.error.message, true);
+    D.stats = st.data; D.activity = ac.data || []; D.stores = stores.data || []; D.products = prods.data || []; D.stories = stories.data || []; D.users = users.data || []; D.coupons = coupons.data || [];
+    renderAll(); document.body.dataset.loaded = '1';
+  }
+  function renderAll() { renderStats(); renderActivity(); renderStores(); renderProducts(); renderStories(); renderUsers(); renderCoupons(); }
+
+  function renderStats() {
+    const s = D.stats || {};
+    const cards = [
+      ['المستخدمون', s.users, '👥', '+' + num(s.users_7d) + ' هذا الأسبوع', true],
+      ['المتاجر', s.stores, '🏪', num(s.stores_suspended) + ' موقوفة · ' + num(s.stores_demo) + ' تجريبية'],
+      ['المنتجات', s.products, '🍲', num(s.products_hidden) + ' مخفية'],
+      ['القصص', s.stories, '🎬', num(s.stories_active) + ' نشطة الآن'],
+      ['التجار / المشترون', num(s.merchants) + ' / ' + num(s.buyers), '🧑‍🍳', 'حسب نوع الحساب'],
+      ['مشاهدات القصص', s.story_views, '👀', 'مجموع المشاهدات'],
+      ['المحادثات', s.conversations, '💬', num(s.messages) + ' رسالة'],
+      ['المتابعات', s.follows, '⭐', 'متابعات المتاجر'],
+      ['الكوبونات', s.coupons, '🏷️', num(s.coupon_uses) + ' استخدام'],
+      ['ضغطات واتساب', '—', '🟢', 'غير مسجّلة حالياً']
+    ];
+    $('#stats').innerHTML = cards.map(([k, v, e, sub, hl]) => '<div class="stat' + (hl ? ' hl' : '') + '"><span class="e">' + e + '</span><div class="k">' + esc(k) + '</div><div class="v">' + (typeof v === 'number' ? num(v) : esc(v == null ? '—' : v)) + '</div><div class="s">' + esc(sub) + '</div></div>').join('');
+  }
+  const ACT_ICON = { user: '👤', store: '🏪', product: '🍲', story: '🎬', conversation: '💬' };
+  function renderActivity() {
+    $('#activity').innerHTML = D.activity.length ? D.activity.map((a) => '<div class="act"><span class="ai">' + (ACT_ICON[a.kind] || '•') + '</span><span>' + esc(a.title.replace('(buyer)', '(مشترٍ)').replace('(merchant)', '(تاجر)')) + '</span><span class="at">' + ago(a.at) + '</span></div>').join('') : '<div class="empty">لا يوجد نشاط</div>';
+  }
+
+  const CAT = { food: 'أكل', sweets: 'حلويات', crafts: 'حرف' };
+  const match = (q, ...xs) => !q || xs.some((x) => String(x || '').toLowerCase().includes(q));
+  function renderStores() {
+    const q = $('#stores-q').value.trim().toLowerCase(), f = $('#stores-f').value;
+    const rows = D.stores.filter((s) => (f === 'all' || (f === 'suspended') === !!s.suspended) && match(q, s.name, s.district, s.whatsapp, s.id));
+    $('#stores-count').textContent = rows.length + ' / ' + D.stores.length;
+    $('#stores-list').innerHTML = rows.length ? rows.map((s) => '<div class="row' + (s.suspended ? ' off' : '') + '" data-store="' + esc(s.id) + '">' +
+      (safeUrl(s.avatar_url) ? '<img class="thumb round" loading="lazy" src="' + safeUrl(s.avatar_url) + '" alt="">' : '<div class="thumb round"></div>') +
+      '<div class="body"><div class="t">' + esc(s.name) + '</div>' +
+      '<div class="m">' + (s.suspended ? '<span class="tag bad">موقوف</span>' : '<span class="tag ok">نشط</span>') + (s.paused ? '<span class="tag">مغلق مؤقتاً</span>' : '') + (s.is_demo ? '<span class="tag saf">تجريبي</span>' : '') + (s.verified ? '<span class="tag navy">موثّق</span>' : '') + '</div>' +
+      '<div class="m">' + esc(CAT[s.category] || s.category) + ' · ' + esc(s.district || '—') + ' · ' + num(s.followers_count) + ' متابع · منذ ' + fmtDate(s.created_at) + (s.whatsapp ? ' · <span class="ltr">' + esc(localPhone(s.whatsapp)) + '</span>' : '') + '</div>' +
+      '<div class="btns">' + (s.suspended ? '<button class="btn green sm" data-act="unsuspend">✅ تفعيل المتجر</button>' : '<button class="btn red sm" data-act="suspend">⛔ إيقاف المتجر</button>') + '</div></div></div>').join('') : '<div class="empty">لا توجد نتائج</div>';
+  }
+  function renderProducts() {
+    const q = $('#products-q').value.trim().toLowerCase(), f = $('#products-f').value;
+    const rows = D.products.filter((p) => (f === 'all' || (f === 'hidden') === !!p.hidden) && match(q, p.name, p.stores?.name, p.id));
+    $('#products-count').textContent = rows.length + ' / ' + D.products.length;
+    $('#products-list').innerHTML = rows.length ? rows.map((p) => '<div class="row' + (p.hidden ? ' off' : '') + '" data-product="' + esc(p.id) + '">' +
+      (safeUrl(p.image_url) ? '<img class="thumb" loading="lazy" src="' + safeUrl(p.image_url) + '" alt="">' : '<div class="thumb" style="display:grid;place-items:center;font-size:24px">' + esc(p.emoji || '🍽') + '</div>') +
+      '<div class="body"><div class="t">' + esc(p.name) + '</div><div class="m">' + esc(p.stores?.name || p.store_id) + ' · <b>' + num(p.price) + ' ر.س</b></div>' +
+      '<div class="m">' + (p.hidden ? '<span class="tag bad">مخفي بالإدارة</span>' : '<span class="tag ok">ظاهر</span>') + (p.available ? '' : '<span class="tag">غير متوفر</span>') + '</div>' +
+      '<div class="btns">' + (p.hidden ? '<button class="btn green sm" data-act="unhide">👁 إظهار</button>' : '<button class="btn ghost sm" data-act="hide">🙈 إخفاء</button>') + '<button class="btn red sm" data-act="delete">🗑 حذف</button></div></div></div>').join('') : '<div class="empty">لا توجد نتائج</div>';
+  }
+  function storyState(s) { if (s.status && s.status !== 'published') return 'draft'; return Date.parse(s.expires_at) > Date.now() ? 'active' : 'expired'; }
+  function renderStories() {
+    const q = $('#stories-q').value.trim().toLowerCase(), f = $('#stories-f').value;
+    const rows = D.stories.filter((s) => (f === 'all' || storyState(s) === f) && match(q, s.stores?.name, s.overlay?.caption, s.overlay?.text, s.id));
+    $('#stories-count').textContent = rows.length + ' / ' + D.stories.length;
+    const LBL = { active: '<span class="tag ok">نشطة</span>', expired: '<span class="tag">منتهية</span>', draft: '<span class="tag saf">مسودة</span>' };
+    $('#stories-list').innerHTML = rows.length ? rows.map((s) => {
+      const media = s.media_type === 'video' && safeUrl(s.media_url) ? '<video class="thumb" muted preload="metadata" src="' + safeUrl(s.media_url) + '"></video>' : (safeUrl(s.media_url) ? '<img class="thumb" loading="lazy" src="' + safeUrl(s.media_url) + '" alt="">' : '<div class="thumb" style="display:grid;place-items:center;font-size:22px">🎬</div>');
+      const cap = s.overlay?.caption || s.overlay?.text || '';
+      return '<div class="row" data-story="' + esc(s.id) + '">' + media + '<div class="body"><div class="t">' + esc(s.stores?.name || s.store_id) + '</div>' +
+        '<div class="m">' + (LBL[storyState(s)] || '') + (s.is_demo ? '<span class="tag saf">تجريبية</span>' : '') + ' 👀 ' + num(s.views_count) + ' · ' + ago(s.created_at) + '</div>' +
+        (cap ? '<div class="m" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(cap) + '</div>' : '') +
+        '<div class="btns"><button class="btn red sm" data-act="delete">🗑 حذف القصة</button></div></div></div>';
+    }).join('') : '<div class="empty">لا توجد نتائج</div>';
+  }
+  function renderUsers() {
+    const q = $('#users-q').value.trim().toLowerCase(), f = $('#users-f').value;
+    const rows = D.users.filter((u) => (f === 'all' || u.role === f) && match(q, u.name, u.phone, localPhone(u.phone), u.store_name));
+    $('#users-count').textContent = rows.length + ' / ' + D.users.length;
+    $('#users-list').innerHTML = rows.length ? rows.map((u) => '<tr data-user="' + esc(u.id) + '"><td><b>' + esc(u.name || '—') + '</b>' + (u.is_admin ? ' <span class="tag navy">مدير</span>' : '') + '</td><td><span class="ltr">' + esc(localPhone(u.phone)) + '</span></td><td>' + (u.role === 'merchant' ? '<span class="tag saf">تاجر</span>' : '<span class="tag">مشترٍ</span>') + '</td><td>' + esc(u.store_name || '—') + '</td><td>' + fmtDate(u.created_at) + '</td></tr>').join('') : '<tr><td colspan="5" class="empty">لا توجد نتائج</td></tr>';
+  }
+  function couponValue(c) { return c.kind === 'percent' ? num(c.value) + '%' : (c.kind === 'free_delivery' || c.kind === 'delivery' ? 'توصيل مجاني' : num(c.value) + ' ر.س'); }
+  function renderCoupons() {
+    const q = $('#coupons-q').value.trim().toLowerCase();
+    const rows = D.coupons.filter((c) => match(q, c.code, c.stores?.name));
+    $('#coupons-count').textContent = rows.length + ' / ' + D.coupons.length;
+    $('#coupons-list').innerHTML = rows.length ? rows.map((c) => '<tr><td><b class="ltr">' + esc(c.code) + '</b></td><td>' + esc(c.stores?.name || c.store_id) + '</td><td>' + esc(couponValue(c)) + '</td><td>' + num(c.uses) + (c.max_uses ? ' / ' + num(c.max_uses) : '') + '</td><td>' + (c.active ? '<span class="tag ok">مفعّل</span>' : '<span class="tag">موقوف</span>') + '</td></tr>').join('') : '<tr><td colspan="5" class="empty">لا توجد كوبونات</td></tr>';
+  }
+  ['stores', 'products', 'stories', 'users', 'coupons'].forEach((k) => {
+    const R = { stores: renderStores, products: renderProducts, stories: renderStories, users: renderUsers, coupons: renderCoupons }[k];
+    $('#' + k + '-q').addEventListener('input', R); const f = $('#' + k + '-f'); if (f) f.addEventListener('change', R);
+  });
+
+  // ---------- الإجراءات (كلها بتأكيد) ----------
+  async function run(rpc, args, okMsg) {
+    const { error } = await sb.rpc(rpc, args);
+    if (error) { toast('تعذّر التنفيذ: ' + error.message, true); return false; }
+    toast(okMsg); await loadAll(); return true;
+  }
+  $('#stores-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.closest('[data-store]').dataset.store; const s = D.stores.find((x) => x.id === id); if (!s) return;
+    if (b.dataset.act === 'suspend') {
+      if (await confirmBox('إيقاف المتجر؟', 'سيختفي «' + s.name + '» ومنتجاته وقصصه عن المشترين في التطبيق حتى تعيد تفعيله.', 'إيقاف'))
+        await run('admin_set_store_suspended', { p_store_id: id, p_suspended: true }, 'تم إيقاف المتجر');
+    } else if (await confirmBox('تفعيل المتجر؟', 'سيظهر «' + s.name + '» للمشترين من جديد.', 'تفعيل', false))
+      await run('admin_set_store_suspended', { p_store_id: id, p_suspended: false }, 'تم تفعيل المتجر');
+  });
+  $('#products-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.closest('[data-product]').dataset.product; const p = D.products.find((x) => x.id === id); if (!p) return;
+    if (b.dataset.act === 'hide') {
+      if (await confirmBox('إخفاء المنتج؟', 'لن يظهر «' + p.name + '» للمشترين. يبقى ظاهراً لصاحب المتجر ويمكنك إظهاره لاحقاً.', 'إخفاء'))
+        await run('admin_set_product_hidden', { p_product_id: id, p_hidden: true }, 'تم إخفاء المنتج');
+    } else if (b.dataset.act === 'unhide') {
+      if (await confirmBox('إظهار المنتج؟', 'سيظهر «' + p.name + '» للمشترين من جديد.', 'إظهار', false))
+        await run('admin_set_product_hidden', { p_product_id: id, p_hidden: false }, 'تم إظهار المنتج');
+    } else if (b.dataset.act === 'delete') {
+      if (await confirmBox('حذف المنتج نهائياً؟', 'سيُحذف «' + p.name + '» من متجر «' + (p.stores?.name || '') + '» ولا يمكن التراجع.', 'حذف نهائي'))
+        await run('admin_delete_product', { p_product_id: id }, 'تم حذف المنتج');
+    }
+  });
+  $('#stories-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act="delete"]'); if (!b) return;
+    const id = b.closest('[data-story]').dataset.story; const s = D.stories.find((x) => x.id === id); if (!s) return;
+    if (await confirmBox('حذف القصة نهائياً؟', 'ستُحذف قصة «' + (s.stores?.name || '') + '» ولا يمكن التراجع.', 'حذف نهائي'))
+      await run('admin_delete_story', { p_story_id: id }, 'تم حذف القصة');
+  });
+
+  boot().catch(() => show('login-view'));
+})();
+</script>
+</body>
+</html>

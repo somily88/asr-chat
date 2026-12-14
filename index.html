@@ -6292,9 +6292,9 @@
     function applyCloudData(snap) {
       if (!snap || !Array.isArray(snap.stores) || !snap.stores.length) return false;
       const prodsBy = {}, storiesBy = {};
-      (snap.products || []).forEach((p) => { (prodsBy[p.store_id] = prodsBy[p.store_id] || []).push(prodFromRow(p)); });
+      (snap.products || []).forEach((p) => { if (p.hidden) return; (prodsBy[p.store_id] = prodsBy[p.store_id] || []).push(prodFromRow(p)); });
       (snap.stories || []).forEach((s) => { if ((s.status || 'published') === 'published' && (s.is_demo || Date.parse(s.expires_at) > Date.now())) (storiesBy[s.store_id] = storiesBy[s.store_id] || []).push(storyFromRow(s)); });
-      familiesData = snap.stores.map((r) => famFromRow(r, prodsBy[r.id] || [], (storiesBy[r.id] || []).sort((a, b) => a.ts - b.ts)));
+      familiesData = snap.stores.filter((r) => !r.suspended).map((r) => famFromRow(r, prodsBy[r.id] || [], (storiesBy[r.id] || []).sort((a, b) => a.ts - b.ts)));
       if (currentAccount) syncRegisteredFamilyToMap();
       return true;
     }

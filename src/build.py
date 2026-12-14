@@ -13,11 +13,14 @@ js=''.join(open(f,encoding='utf8').read() for f in ['js1-core.js','js2-data.js',
 body_open='<body>\n\n'
 out=head+'<style>\n'+css+'\n  </style>\n</head>\n'+body_open+open('body-a.html',encoding='utf8').read()+vc+open('body-c.html',encoding='utf8').read()+'\n  <script>\n'+js+'\n  </script>\n</body>\n</html>\n'
 open('../index.html','w',encoding='utf8').write(out)
+# لوحة الإدارة: صفحة مستقلة (لا رابط لها داخل التطبيق)
+adm=open('admin.html',encoding='utf8').read()
+open('../admin.html','w',encoding='utf8').write(adm)
 print(len(out))
 
 # service worker: إصدار = بصمة محتوى البناء + الأصول الثابتة (يتغيّر تلقائياً مع أي تغيير)
 import hashlib, glob
-hh = hashlib.sha1(out.encode('utf8'))
+hh = hashlib.sha1(out.encode('utf8')); hh.update(adm.encode('utf8'))
 for f in sorted(glob.glob('../icons/*') + glob.glob('../sounds/notify.mp3') + glob.glob('../fonts/*.woff2') + ['../manifest.webmanifest']):
     hh.update(open(f, 'rb').read())
 ver = hh.hexdigest()[:10]
