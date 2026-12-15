@@ -21,7 +21,7 @@ print(len(out))
 # service worker: إصدار = بصمة محتوى البناء + الأصول الثابتة (يتغيّر تلقائياً مع أي تغيير)
 import hashlib, glob
 hh = hashlib.sha1(out.encode('utf8')); hh.update(adm.encode('utf8'))
-for f in sorted(glob.glob('../icons/*') + glob.glob('../sounds/notify.mp3') + glob.glob('../fonts/*.woff2') + ['../manifest.webmanifest']):
+for f in sorted(glob.glob('../icons/*') + glob.glob('../images/splash-*.png') + glob.glob('../sounds/notify.mp3') + glob.glob('../fonts/*.woff2') + ['../manifest.webmanifest']):
     hh.update(open(f, 'rb').read())
 ver = hh.hexdigest()[:10]
 sw = open('../sw.template.js', encoding='utf8').read().replace('__SW_VERSION__', ver)

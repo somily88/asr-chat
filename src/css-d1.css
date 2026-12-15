@@ -664,3 +664,30 @@
     .peo-occ b { font-size: 13px; font-weight: 800; display: block; color: var(--navy); }
     .peo-occ small { font-size: 10.5px; color: var(--mut); line-height: 1.5; display: block; margin-top: 2px; }
 
+
+    /* ==================== شاشة الافتتاح المتحركة (شعار النودلز) ==================== */
+    .splash { position: fixed; inset: 0; z-index: 9999; background: var(--cream, #FBF8F0); display: flex; align-items: center; justify-content: center; transition: opacity .35s ease; }
+    .splash.splash-out { opacity: 0; pointer-events: none; }
+    .splash-art { position: relative; width: min(62vw, 250px); aspect-ratio: 504 / 642; }
+    .sp-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: transparent; }
+    .sp-bowl { opacity: 0; animation: spBowl .5s cubic-bezier(.2,.8,.3,1) .05s forwards, spWobble .6s ease-in-out 1.2s 1; transform-origin: 50% 80%; }
+    .sp-sticks { opacity: 0; animation: spSticks 1.25s cubic-bezier(.3,.7,.3,1) .45s forwards; transform-origin: 50% 75%; }
+    .sp-bubble { opacity: 0; transform-origin: 38% 42%; animation: spBubble .55s cubic-bezier(.3,1.6,.5,1) 1.5s forwards; }
+    .sp-steam { opacity: 0; animation: spSteamIn .4s ease-out 1.45s forwards, spSteam 1.1s ease-in-out 1.45s infinite; }
+    @keyframes spBowl { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+    @keyframes spSticks {
+      0% { opacity: 0; transform: translateY(-46%); }
+      12% { opacity: 1; }
+      55% { opacity: 1; transform: translateY(0); }
+      68% { transform: translateY(0) rotate(-3.5deg); }
+      82% { transform: translateY(0) rotate(3deg); }
+      93% { transform: translateY(0) rotate(-1.2deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(0); }
+    }
+    @keyframes spWobble { 0%,100% { transform: none; } 30% { transform: rotate(-.8deg); } 65% { transform: rotate(.7deg); } }
+    @keyframes spBubble { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes spSteamIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes spSteam { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-7px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .sp-bowl, .sp-sticks, .sp-bubble, .sp-steam { animation: none; opacity: 1; transform: none; }
+    }
