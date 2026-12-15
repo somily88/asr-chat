@@ -4,21 +4,22 @@
     // ==================================================================
 
     const newLid = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    function addToCart(familyId, productId, qty = 1, note = '', replace = false, opts) {
+    function addToCart(familyId, productId, qty = 1, note = '', replace = false, opts, occ) {
       const fam = getFam(familyId), prod = fam?.products.find((p) => p.id === productId);
       if (!fam || !prod) return false;
       if (fam.paused) { showToast('هذه الأسرة لا تستقبل طلبات حالياً', 'err'); return false; }
       if (prod.available === false) { showToast('هذا المنتج غير متوفر حالياً', 'err'); return false; }
       const chk = checkSel(prod, opts || defaultSel(prod));
       if (chk.problem) { showToast(chk.problem, 'err'); return false; }
-      const sel = chk.sel, key = optKeyOf(sel), txt = optText(prod, sel), price = optPrice(prod, sel);
+      const occN = typeof occClean === 'function' ? occClean(occ) : null;
+      const sel = chk.sel, key = optKeyOf(sel) + (occN ? '#' + occSig(occN) : ''), txt = optText(prod, sel), price = optPrice(prod, sel);
       const ex = S.cart.find((i) => i.productId === productId && i.familyId === familyId && (i.optKey || '') === key);
       if (ex) {
         ex.qty = clamp(replace ? qty : ex.qty + qty, 1, 20);
         if (replace || note) ex.note = note;
-        Object.assign(ex, { name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', opts: sel, optKey: key, optText: txt, lid: ex.lid || newLid() });
+        Object.assign(ex, { name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', opts: sel, optKey: key, optText: txt, occ: occN, lid: ex.lid || newLid() });
       } else {
-        S.cart.push({ lid: newLid(), familyId, familyName: fam.name, productId, name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', qty: clamp(qty, 1, 20), note: note || '', opts: sel, optKey: key, optText: txt });
+        S.cart.push({ lid: newLid(), familyId, familyName: fam.name, productId, name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', qty: clamp(qty, 1, 20), note: note || '', opts: sel, optKey: key, optText: txt, occ: occN });
       }
       saveState(); updateCartUI();
       const st = openStatus(fam);
@@ -179,7 +180,7 @@
 
     // ---------- رسالة واتساب ----------
     function buildOrderMsg(o) {
-      const lines = o.items.map((i) => `• ${i.name}${i.optText ? ` (${i.optText})` : ''} × ${i.qty} = ${money(i.price * i.qty)}${i.note ? `\n   ↳ ملاحظة: ${i.note}` : ''}`).join('\n');
+      const lines = o.items.map((i) => `• ${i.name}${i.optText ? ` (${i.optText})` : ''} × ${i.qty} = ${money(i.price * i.qty)}${i.note ? `\n   ↳ ملاحظة: ${i.note}` : ''}${i.occ && occRows(i.occ).length ? '\n' + occMsgLines(i.occ) : ''}`).join('\n');
       const parts = [
         `السلام عليكم ورحمة الله 🌷`,
         `${o.customerName ? `أنا ${o.customerName}، ` : ''}لدي طلب جديد عبر تطبيق *أسر شات* (رقم الطلب ${o.id}):`,
@@ -215,7 +216,7 @@
       const useCoupon = g.coupon && !g.couponError && (g.discount > 0 || g.freeBy === 'coupon');
       const o = {
         id: newOrderId(), famId: g.fam.id, famName: g.fam.name, famPhone: g.fam.phone || '',
-        items: g.lines.map((l) => ({ productId: l.item.productId, name: l.item.name, optText: l.item.optText || '', opts: l.item.opts || {}, price: l.price, qty: l.item.qty, note: l.item.note || '', image: l.prod?.image || '', emoji: l.prod?.emoji || '' })),
+        items: g.lines.map((l) => ({ productId: l.item.productId, name: l.item.name, optText: l.item.optText || '', opts: l.item.opts || {}, price: l.price, qty: l.item.qty, note: l.item.note || '', occ: l.item.occ || null, image: l.prod?.image || '', emoji: l.prod?.emoji || '' })),
         subtotal: g.subtotal, discount: useCoupon ? g.discount : 0, delivery: g.delivery, total: g.total,
         coupon: useCoupon ? g.coupon.code : '',
         mode: g.mode, address: g.mode === 'delivery' ? String(S.customer.address).trim() : '', customerName: (S.customer.name || '').trim(),
@@ -280,7 +281,7 @@
     }
 
     // طلب سريع من القصة: منتج واحد → واتساب مباشرة (بدون خطوة تأكيد منفصلة)
-    function quickStoryOrder(famId, productId, qty, note, mode, address, storyRef, opts) {
+    function quickStoryOrder(famId, productId, qty, note, mode, address, storyRef, opts, occ) {
       const fam = getFam(famId), prod = fam?.products.find((p) => p.id === productId);
       if (!fam || !prod) return null;
       if (fam.paused) { showToast('هذا المتجر لا يستقبل طلبات حالياً', 'err'); return null; }
@@ -298,7 +299,7 @@
       const now = Date.now();
       const o = {
         id: newOrderId(), famId: fam.id, famName: fam.name, famPhone: fam.phone || '',
-        items: [{ productId: prod.id, name: prod.name, optText: otx, opts: chk.sel, price: unit, qty, note: String(note || '').trim(), image: prod.image || '', emoji: prod.emoji || '' }],
+        items: [{ productId: prod.id, name: prod.name, optText: otx, opts: chk.sel, price: unit, qty, note: String(note || '').trim(), occ: occClean(occ), image: prod.image || '', emoji: prod.emoji || '' }],
         subtotal, discount: 0, delivery, total: subtotal + delivery, coupon: '', mode, address: mode === 'delivery' ? address : '',
         customerName: (S.customer.name || '').trim(), note: storyRef ? `من القصة: «${storyRef}»` : '', status: 'new', createdAt: now,
         history: [{ s: 'new', ts: now }], manual: false, via: 'whatsapp', fromStory: true
@@ -398,7 +399,7 @@
             </div>
             ${stepperHtml(o)}
             <div class="lines-box">
-              ${o.items.map((i) => `<div class="row between"><span>${esc(i.name)} × ${i.qty}${i.note ? ` <span class="tiny muted">(${esc(i.note)})</span>` : ''}</span><span>${money(i.price * i.qty)}</span></div>`).join('')}
+              ${o.items.map((i) => `<div class="row between"><span>${esc(i.name)} × ${i.qty}${i.note ? ` <span class="tiny muted">(${esc(i.note)})</span>` : ''}</span><span>${money(i.price * i.qty)}</span></div>${i.occ && occRows(i.occ).length ? `<div class="tiny muted">${esc(occInline(i.occ))}</div>` : ''}`).join('')}
               ${o.discount > 0 ? `<div class="row between em"><span>خصم ${esc(o.coupon)}</span><span>-${money(o.discount)}</span></div>` : ''}
               <div class="row between"><span>${o.mode === 'delivery' ? 'التوصيل' : 'الاستلام'}</span><span>${o.delivery ? money(o.delivery) : 'مجاني'}</span></div>
               <div class="row between bold" style="color:var(--text-main);"><span>الإجمالي</span><span class="price">${money(o.total)}</span></div>
@@ -434,9 +435,9 @@
       o.items.forEach((i) => {
         const fam = getFam(o.famId), p = fam?.products.find((x) => x.id === i.productId);
         if (fam && p && p.available !== false && !fam.paused) {
-          const ex = S.cart.find((c) => c.productId === p.id && c.familyId === fam.id);
+          const ex = i.occ ? null : S.cart.find((c) => c.productId === p.id && c.familyId === fam.id && !c.occ);
           if (ex) ex.qty = clamp(ex.qty + i.qty, 1, 20);
-          else S.cart.push({ familyId: fam.id, familyName: fam.name, productId: p.id, name: p.name, price: p.price, image: p.image || '', emoji: p.emoji || '', qty: i.qty, note: i.note || '' });
+          else S.cart.push({ familyId: fam.id, familyName: fam.name, productId: p.id, name: p.name, price: p.price, image: p.image || '', emoji: p.emoji || '', qty: i.qty, note: i.note || '', occ: i.occ || null, optKey: i.occ ? '#' + occSig(i.occ) : '' });
           added++;
         }
       });

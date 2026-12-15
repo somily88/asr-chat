@@ -644,3 +644,23 @@
     #view-profile .empty-state { color: var(--mut); }
     #view-profile .empty-state b { color: var(--navy); }
 
+
+    /* ---------- المناسبة وعبارة الكيك (صفحة المنتج) ---------- */
+    .occ-box { background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 2px 10px rgba(20,33,61,.06); margin: 4px 0 14px; }
+    .occ-box .op-title { margin-bottom: 10px; }
+    .occ-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .occ-chip { border: 1.5px solid var(--bd); background: #fff; color: var(--navy); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .12s, color .12s, border-color .12s; }
+    .occ-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .occ-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .occ-field label { font-size: 12.5px; font-weight: 800; color: var(--navy); display: flex; align-items: baseline; gap: 5px; }
+    .occ-field label small { font-size: 10.5px; font-weight: 600; color: var(--mut); }
+    .occ-count { margin-inline-start: auto; font-size: 10.5px; font-weight: 700; color: var(--mut); direction: ltr; }
+    .occ-sug-title { font-size: 11px; font-weight: 700; color: var(--mut); margin: 2px 0 7px; }
+    .occ-sugs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .occ-sug { border: 1px solid var(--saf-l); background: var(--saf-xl); color: var(--saf-d); border-radius: 12px; padding: 7px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: start; }
+    .occ-sug:active { transform: scale(.97); }
+    .ct-txt small.occ-line { color: var(--navy); font-weight: 600; font-size: 11px; }
+    .peo-occ { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--saf-xl); border: 1px solid var(--saf-l); border-radius: 14px; padding: 10px 12px; }
+    .peo-occ b { font-size: 13px; font-weight: 800; display: block; color: var(--navy); }
+    .peo-occ small { font-size: 10.5px; color: var(--mut); line-height: 1.5; display: block; margin-top: 2px; }
+

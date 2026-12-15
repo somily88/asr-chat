@@ -9,7 +9,7 @@ head=head.replace('<title>','<link rel="icon" type="image/png" sizes="32x32" hre
 head=head.replace('<title>','<meta name="description" content="أسر شات: منصة تفاعلية للأسر المنتجة — اكتشف الأسر القريبة واطلب مباشرة." />\n  <title>')
 css=open('css-vars.css',encoding='utf8').read()+open('orig-css.css',encoding='utf8').read()+open('css-add.css',encoding='utf8').read()+open('css-d1.css',encoding='utf8').read()
 vc=open('viewer-camera.html',encoding='utf8').read()
-js=''.join(open(f,encoding='utf8').read() for f in ['js1-core.js','js2-data.js','js3-model.js','js4-map.js','js5-stories.js','js6-views.js','js7-cart.js','js8-account.js','js9-home.js','js10-messages.js','js11-cloud.js','js12-pwa.js','js13-d1.js','js14-map.js'])
+js=''.join(open(f,encoding='utf8').read() for f in ['js1-core.js','js2-data.js','js3-model.js','js4-map.js','js5-stories.js','js6-views.js','js7-cart.js','js8-account.js','js9-home.js','js10-messages.js','js11-cloud.js','js12-pwa.js','js13-d1.js','js14-map.js','js15-occasions.js'])
 body_open='<body>\n\n'
 out=head+'<style>\n'+css+'\n  </style>\n</head>\n'+body_open+open('body-a.html',encoding='utf8').read()+vc+open('body-c.html',encoding='utf8').read()+'\n  <script>\n'+js+'\n  </script>\n</body>\n</html>\n'
 open('../index.html','w',encoding='utf8').write(out)

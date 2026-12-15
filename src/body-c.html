@@ -53,7 +53,7 @@
           <button type="button" onclick="closeProductEdit()" class="x-btn" aria-label="إغلاق">✕</button>
         </div>
         <div class="field-group"><label class="field-label" for="pe-name">اسم المنتج <span class="req">*</span></label>
-          <input id="pe-name" type="text" maxlength="60" placeholder="مثال: ورق عنب بدبس الرمان" class="dark-input"></div>
+          <input id="pe-name" oninput="if(typeof peOccRefresh==='function')peOccRefresh()" type="text" maxlength="60" placeholder="مثال: ورق عنب بدبس الرمان" class="dark-input"></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="field-group"><label class="field-label" for="pe-price">السعر (ر.س) <span class="req">*</span></label>
             <input id="pe-price" type="number" inputmode="decimal" min="1" max="9999" step="0.5" placeholder="30" class="dark-input"></div>

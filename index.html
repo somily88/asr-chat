@@ -2464,6 +2464,26 @@
     #view-profile .empty-state b { color: var(--navy); }
 
 
+    /* ---------- المناسبة وعبارة الكيك (صفحة المنتج) ---------- */
+    .occ-box { background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 2px 10px rgba(20,33,61,.06); margin: 4px 0 14px; }
+    .occ-box .op-title { margin-bottom: 10px; }
+    .occ-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .occ-chip { border: 1.5px solid var(--bd); background: #fff; color: var(--navy); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .12s, color .12s, border-color .12s; }
+    .occ-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .occ-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .occ-field label { font-size: 12.5px; font-weight: 800; color: var(--navy); display: flex; align-items: baseline; gap: 5px; }
+    .occ-field label small { font-size: 10.5px; font-weight: 600; color: var(--mut); }
+    .occ-count { margin-inline-start: auto; font-size: 10.5px; font-weight: 700; color: var(--mut); direction: ltr; }
+    .occ-sug-title { font-size: 11px; font-weight: 700; color: var(--mut); margin: 2px 0 7px; }
+    .occ-sugs { display: flex; flex-wrap: wrap; gap: 7px; }
+    .occ-sug { border: 1px solid var(--saf-l); background: var(--saf-xl); color: var(--saf-d); border-radius: 12px; padding: 7px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: start; }
+    .occ-sug:active { transform: scale(.97); }
+    .ct-txt small.occ-line { color: var(--navy); font-weight: 600; font-size: 11px; }
+    .peo-occ { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--saf-xl); border: 1px solid var(--saf-l); border-radius: 14px; padding: 10px 12px; }
+    .peo-occ b { font-size: 13px; font-weight: 800; display: block; color: var(--navy); }
+    .peo-occ small { font-size: 10.5px; color: var(--mut); line-height: 1.5; display: block; margin-top: 2px; }
+
+
   </style>
 </head>
 <body>
@@ -2706,7 +2726,7 @@
           <button type="button" onclick="closeProductEdit()" class="x-btn" aria-label="إغلاق">✕</button>
         </div>
         <div class="field-group"><label class="field-label" for="pe-name">اسم المنتج <span class="req">*</span></label>
-          <input id="pe-name" type="text" maxlength="60" placeholder="مثال: ورق عنب بدبس الرمان" class="dark-input"></div>
+          <input id="pe-name" oninput="if(typeof peOccRefresh==='function')peOccRefresh()" type="text" maxlength="60" placeholder="مثال: ورق عنب بدبس الرمان" class="dark-input"></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="field-group"><label class="field-label" for="pe-price">السعر (ر.س) <span class="req">*</span></label>
             <input id="pe-price" type="number" inputmode="decimal" min="1" max="9999" step="0.5" placeholder="30" class="dark-input"></div>
@@ -4514,21 +4534,22 @@
     // ==================================================================
 
     const newLid = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    function addToCart(familyId, productId, qty = 1, note = '', replace = false, opts) {
+    function addToCart(familyId, productId, qty = 1, note = '', replace = false, opts, occ) {
       const fam = getFam(familyId), prod = fam?.products.find((p) => p.id === productId);
       if (!fam || !prod) return false;
       if (fam.paused) { showToast('هذه الأسرة لا تستقبل طلبات حالياً', 'err'); return false; }
       if (prod.available === false) { showToast('هذا المنتج غير متوفر حالياً', 'err'); return false; }
       const chk = checkSel(prod, opts || defaultSel(prod));
       if (chk.problem) { showToast(chk.problem, 'err'); return false; }
-      const sel = chk.sel, key = optKeyOf(sel), txt = optText(prod, sel), price = optPrice(prod, sel);
+      const occN = typeof occClean === 'function' ? occClean(occ) : null;
+      const sel = chk.sel, key = optKeyOf(sel) + (occN ? '#' + occSig(occN) : ''), txt = optText(prod, sel), price = optPrice(prod, sel);
       const ex = S.cart.find((i) => i.productId === productId && i.familyId === familyId && (i.optKey || '') === key);
       if (ex) {
         ex.qty = clamp(replace ? qty : ex.qty + qty, 1, 20);
         if (replace || note) ex.note = note;
-        Object.assign(ex, { name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', opts: sel, optKey: key, optText: txt, lid: ex.lid || newLid() });
+        Object.assign(ex, { name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', opts: sel, optKey: key, optText: txt, occ: occN, lid: ex.lid || newLid() });
       } else {
-        S.cart.push({ lid: newLid(), familyId, familyName: fam.name, productId, name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', qty: clamp(qty, 1, 20), note: note || '', opts: sel, optKey: key, optText: txt });
+        S.cart.push({ lid: newLid(), familyId, familyName: fam.name, productId, name: prod.name, price, image: prod.image || '', emoji: prod.emoji || '', qty: clamp(qty, 1, 20), note: note || '', opts: sel, optKey: key, optText: txt, occ: occN });
       }
       saveState(); updateCartUI();
       const st = openStatus(fam);
@@ -4689,7 +4710,7 @@
 
     // ---------- رسالة واتساب ----------
     function buildOrderMsg(o) {
-      const lines = o.items.map((i) => `• ${i.name}${i.optText ? ` (${i.optText})` : ''} × ${i.qty} = ${money(i.price * i.qty)}${i.note ? `\n   ↳ ملاحظة: ${i.note}` : ''}`).join('\n');
+      const lines = o.items.map((i) => `• ${i.name}${i.optText ? ` (${i.optText})` : ''} × ${i.qty} = ${money(i.price * i.qty)}${i.note ? `\n   ↳ ملاحظة: ${i.note}` : ''}${i.occ && occRows(i.occ).length ? '\n' + occMsgLines(i.occ) : ''}`).join('\n');
       const parts = [
         `السلام عليكم ورحمة الله 🌷`,
         `${o.customerName ? `أنا ${o.customerName}، ` : ''}لدي طلب جديد عبر تطبيق *أسر شات* (رقم الطلب ${o.id}):`,
@@ -4725,7 +4746,7 @@
       const useCoupon = g.coupon && !g.couponError && (g.discount > 0 || g.freeBy === 'coupon');
       const o = {
         id: newOrderId(), famId: g.fam.id, famName: g.fam.name, famPhone: g.fam.phone || '',
-        items: g.lines.map((l) => ({ productId: l.item.productId, name: l.item.name, optText: l.item.optText || '', opts: l.item.opts || {}, price: l.price, qty: l.item.qty, note: l.item.note || '', image: l.prod?.image || '', emoji: l.prod?.emoji || '' })),
+        items: g.lines.map((l) => ({ productId: l.item.productId, name: l.item.name, optText: l.item.optText || '', opts: l.item.opts || {}, price: l.price, qty: l.item.qty, note: l.item.note || '', occ: l.item.occ || null, image: l.prod?.image || '', emoji: l.prod?.emoji || '' })),
         subtotal: g.subtotal, discount: useCoupon ? g.discount : 0, delivery: g.delivery, total: g.total,
         coupon: useCoupon ? g.coupon.code : '',
         mode: g.mode, address: g.mode === 'delivery' ? String(S.customer.address).trim() : '', customerName: (S.customer.name || '').trim(),
@@ -4790,7 +4811,7 @@
     }
 
     // طلب سريع من القصة: منتج واحد → واتساب مباشرة (بدون خطوة تأكيد منفصلة)
-    function quickStoryOrder(famId, productId, qty, note, mode, address, storyRef, opts) {
+    function quickStoryOrder(famId, productId, qty, note, mode, address, storyRef, opts, occ) {
       const fam = getFam(famId), prod = fam?.products.find((p) => p.id === productId);
       if (!fam || !prod) return null;
       if (fam.paused) { showToast('هذا المتجر لا يستقبل طلبات حالياً', 'err'); return null; }
@@ -4808,7 +4829,7 @@
       const now = Date.now();
       const o = {
         id: newOrderId(), famId: fam.id, famName: fam.name, famPhone: fam.phone || '',
-        items: [{ productId: prod.id, name: prod.name, optText: otx, opts: chk.sel, price: unit, qty, note: String(note || '').trim(), image: prod.image || '', emoji: prod.emoji || '' }],
+        items: [{ productId: prod.id, name: prod.name, optText: otx, opts: chk.sel, price: unit, qty, note: String(note || '').trim(), occ: occClean(occ), image: prod.image || '', emoji: prod.emoji || '' }],
         subtotal, discount: 0, delivery, total: subtotal + delivery, coupon: '', mode, address: mode === 'delivery' ? address : '',
         customerName: (S.customer.name || '').trim(), note: storyRef ? `من القصة: «${storyRef}»` : '', status: 'new', createdAt: now,
         history: [{ s: 'new', ts: now }], manual: false, via: 'whatsapp', fromStory: true
@@ -4908,7 +4929,7 @@
             </div>
             ${stepperHtml(o)}
             <div class="lines-box">
-              ${o.items.map((i) => `<div class="row between"><span>${esc(i.name)} × ${i.qty}${i.note ? ` <span class="tiny muted">(${esc(i.note)})</span>` : ''}</span><span>${money(i.price * i.qty)}</span></div>`).join('')}
+              ${o.items.map((i) => `<div class="row between"><span>${esc(i.name)} × ${i.qty}${i.note ? ` <span class="tiny muted">(${esc(i.note)})</span>` : ''}</span><span>${money(i.price * i.qty)}</span></div>${i.occ && occRows(i.occ).length ? `<div class="tiny muted">${esc(occInline(i.occ))}</div>` : ''}`).join('')}
               ${o.discount > 0 ? `<div class="row between em"><span>خصم ${esc(o.coupon)}</span><span>-${money(o.discount)}</span></div>` : ''}
               <div class="row between"><span>${o.mode === 'delivery' ? 'التوصيل' : 'الاستلام'}</span><span>${o.delivery ? money(o.delivery) : 'مجاني'}</span></div>
               <div class="row between bold" style="color:var(--text-main);"><span>الإجمالي</span><span class="price">${money(o.total)}</span></div>
@@ -4944,9 +4965,9 @@
       o.items.forEach((i) => {
         const fam = getFam(o.famId), p = fam?.products.find((x) => x.id === i.productId);
         if (fam && p && p.available !== false && !fam.paused) {
-          const ex = S.cart.find((c) => c.productId === p.id && c.familyId === fam.id);
+          const ex = i.occ ? null : S.cart.find((c) => c.productId === p.id && c.familyId === fam.id && !c.occ);
           if (ex) ex.qty = clamp(ex.qty + i.qty, 1, 20);
-          else S.cart.push({ familyId: fam.id, familyName: fam.name, productId: p.id, name: p.name, price: p.price, image: p.image || '', emoji: p.emoji || '', qty: i.qty, note: i.note || '' });
+          else S.cart.push({ familyId: fam.id, familyName: fam.name, productId: p.id, name: p.name, price: p.price, image: p.image || '', emoji: p.emoji || '', qty: i.qty, note: i.note || '', occ: i.occ || null, optKey: i.occ ? '#' + occSig(i.occ) : '' });
           added++;
         }
       });
@@ -7056,7 +7077,8 @@
     }
     const cleanOptionsForSave = (arr) => normOptions(arr).map(({ def, ...g }) => (def ? { ...g, def } : g));
     // المجموعات الظاهرة للمشتري: المجموعة مفعّلة وفيها خيار واحد متاح على الأقل
-    const liveGroups = (p) => normOptions(p && p.options).filter((g) => g.enabled && g.items.some((it) => it.enabled));
+    const OCC_GID = 'g-occasion'; // مجموعة خاصة: مفتاح تفعيل «المناسبة» للمنتج (لا تظهر كخيار عادي)
+    const liveGroups = (p) => normOptions(p && p.options).filter((g) => g.id !== OCC_GID && g.enabled && g.items.some((it) => it.enabled));
     const hasOptions = (p) => liveGroups(p).length > 0;
     function defaultSel(p) {
       const sel = {};
@@ -7326,13 +7348,14 @@
     // ==================================================================
     //  صفحة المنتج (d1-detail) مع منتقي الخيارات
     // ==================================================================
-    const prodModal = { famId: null, pid: null, qty: 1, note: '', editing: false, sel: {}, mode: 'pickup', lid: null };
+    const prodModal = { famId: null, pid: null, qty: 1, note: '', editing: false, sel: {}, mode: 'pickup', lid: null, occ: { occ: '', phrase: '', name: '' } };
     function openProduct(famId, pid, lid) {
       const fam = getFam(famId), p = fam?.products.find((x) => x.id === pid);
       if (!p) return;
       const inCart = lid ? S.cart.find((i) => i.lid === lid) : null;
       Object.assign(prodModal, { famId, pid, qty: inCart ? inCart.qty : 1, note: inCart ? inCart.note || '' : '', editing: !!inCart, lid: inCart ? inCart.lid : null,
-        sel: inCart ? checkSel(p, inCart.opts).sel : defaultSel(p), mode: famHasDelivery(fam) ? groupMode(fam) : 'pickup' });
+        sel: inCart ? checkSel(p, inCart.opts).sel : defaultSel(p), mode: famHasDelivery(fam) ? groupMode(fam) : 'pickup',
+        occ: inCart && inCart.occ ? { occ: inCart.occ.occ || '', phrase: inCart.occ.phrase || '', name: inCart.occ.name || '' } : { occ: '', phrase: '', name: '' } });
       if (inCart && !Object.keys(prodModal.sel).length) prodModal.sel = defaultSel(p);
       renderProduct();
       openModal('product-modal', '#prod-wa');
@@ -7408,6 +7431,7 @@
             <div class="pd-tile"><small>التسليم</small><b class="pd-deliv">${deliv ? 'توصيل أو استلام' : 'استلام من البيت'}</b></div>
           </div>
           ${optionPickerHtml(p, prodModal.sel, 'pickProdOpt')}
+          ${occasionEnabled(fam, p) ? occasionBoxHtml() : ''}
           ${deliv ? `<div class="d1-modes" role="radiogroup" aria-label="طريقة الاستلام">
               <button class="mode-card ${prodModal.mode === 'pickup' ? 'active' : ''}" role="radio" aria-checked="${prodModal.mode === 'pickup'}" onclick="prodModal.mode='pickup'; renderProduct()">استلام من البيت</button>
               <button class="mode-card ${prodModal.mode === 'delivery' ? 'active' : ''}" role="radio" aria-checked="${prodModal.mode === 'delivery'}" onclick="prodModal.mode='delivery'; renderProduct()">${IC('truck', 16)} توصيل · ${fam.deliveryFee ? money(fam.deliveryFee) : 'مجاني'}</button>
@@ -7443,7 +7467,7 @@
         const ln = S.cart.find((i) => i.lid === prodModal.lid);
         if (ln) S.cart.splice(S.cart.indexOf(ln), 1);
       }
-      if (addToCart(prodModal.famId, prodModal.pid, prodModal.qty, prodModal.note.trim(), prodModal.editing, chk.sel)) closeProduct();
+      if (addToCart(prodModal.famId, prodModal.pid, prodModal.qty, prodModal.note.trim(), prodModal.editing, chk.sel, occasionEnabled(fam, p) ? occClean(prodModal.occ) : null)) closeProduct();
     }
     function orderProductNow() {
       const fam = getFam(prodModal.famId), p = fam?.products.find((x) => x.id === prodModal.pid);
@@ -7451,7 +7475,7 @@
       const chk = checkSel(p, prodModal.sel);
       if (chk.problem) { showToast(chk.problem, 'err'); return; }
       const bs = productBatchStory(fam, p.id);
-      const o = quickStoryOrder(fam.id, p.id, prodModal.qty, prodModal.note, famHasDelivery(fam) ? prodModal.mode : 'pickup', $('prod-addr')?.value, bs ? storyRefText(bs) : '', chk.sel);
+      const o = quickStoryOrder(fam.id, p.id, prodModal.qty, prodModal.note, famHasDelivery(fam) ? prodModal.mode : 'pickup', $('prod-addr')?.value, bs ? storyRefText(bs) : '', chk.sel, occasionEnabled(fam, p) ? occClean(prodModal.occ) : null);
       if (!o) { const a = $('prod-addr'); if (a) a.focus(); return; }
       closeProduct();
       showToast(`أُرسل طلبك ${o.id} عبر واتساب ✓ — تابعه من «طلباتي»`);
@@ -7510,7 +7534,7 @@
               const sub = l.item.optText || (l.prod ? optText(l.prod, l.item.opts) : '');
               return `<div class="cart-line ct-line" data-lid="${esc(l.item.lid || '')}">
                 <button class="ct-thumb" onclick="${l.prod ? `openProduct('${l.item.familyId}','${l.item.productId}','${esc(l.item.lid || '')}')` : ''}" aria-label="تعديل ${esc(l.item.name)}">${l.fam && l.prod ? imgProd(l.fam, l.prod, '', '') : `<img src="${esc(artUrl(l.item.emoji || '🍽️', l.item.productId))}" alt="">`}</button>
-                <div class="ct-txt"><b>${esc(l.item.name)}</b>${sub ? `<small class="ct-opts">${esc(sub)}</small>` : ''}${l.item.note ? `<small class="note">📝 ${esc(l.item.note)}</small>` : ''}${l.unavailable ? `<small class="err-text">${esc(l.reason || 'غير متوفر حالياً')} — احذفه للمتابعة</small>` : ''}</div>
+                <div class="ct-txt"><b>${esc(l.item.name)}</b>${sub ? `<small class="ct-opts">${esc(sub)}</small>` : ''}${l.item.note ? `<small class="note">📝 ${esc(l.item.note)}</small>` : ''}${occRows(l.item.occ).map((r) => `<small class="occ-line">${r[0]} ${esc(r[1])}: ${esc(r[2])}</small>`).join('')}${l.unavailable ? `<small class="err-text">${esc(l.reason || 'غير متوفر حالياً')} — احذفه للمتابعة</small>` : ''}</div>
                 <div class="d1-stepper stepper"><button aria-label="تقليل ${esc(l.item.name)}" onclick="changeCartLine('${esc(l.item.lid)}', -1)">${IC('minus', 13, 2.5)}</button><span class="q h">${l.item.qty}</span><button class="plus" aria-label="زيادة ${esc(l.item.name)}" onclick="changeCartLine('${esc(l.item.lid)}', 1)">${IC('plus', 13, 2.5)}</button></div>
                 <b class="ct-price h">${l.unavailable ? '—' : Number((l.price * l.item.qty).toFixed(2))}</b>
               </div>`;
@@ -7765,7 +7789,8 @@
         <div class="peo-head"><b>خيارات المنتج</b><small>أحجام وأعداد وإضافات بأسعارها — فعّل أو عطّل أي خيار متى شئت</small></div>
         <div class="peo-presets" role="group" aria-label="قوالب جاهزة">${OPTION_PRESETS.map((pr) => `<button type="button" class="peo-preset" data-preset="${pr.key}" onclick="addPresetGroup('${pr.key}')">${IC('plus', 13, 2.6)} ${esc(pr.name)}</button>`).join('')}
           <button type="button" class="peo-preset custom" onclick="addCustomGroup()">${IC('plus', 13, 2.6)} خيار مخصص</button></div>
-        ${peOpts.map((g) => `<div class="peo-group ${g.enabled ? '' : 'off'}" data-pe-group="${esc(g.id)}">
+        <div class="peo-occ"><span><b>🎂 خيارات المناسبة وعبارة الكيك</b><small>المشتري يختار المناسبة ويكتب الاسم والعبارة. تعمل تلقائياً لمنتجات الكيك في متاجر الحلويات — وتقدر تفعّلها أو تعطّلها لهذا المنتج</small></span><button type="button" id="peo-occ-sw" class="d1-switch sm" role="switch" aria-checked="${peOccEffective()}" aria-label="خيارات المناسبة" onclick="peOccToggle()"><i></i></button></div>
+        ${peOpts.filter((g) => g.id !== OCC_GID).map((g) => `<div class="peo-group ${g.enabled ? '' : 'off'}" data-pe-group="${esc(g.id)}">
           <div class="peo-ghead">
             <input class="peo-gname" type="text" maxlength="30" value="${esc(g.name)}" aria-label="اسم المجموعة" oninput="peSetGroup('${esc(g.id)}','name',this.value)">
             <select class="peo-type" aria-label="نوع الاختيار" onchange="peSetGroup('${esc(g.id)}','type',this.value)"><option value="single" ${g.type === 'single' ? 'selected' : ''}>اختيار واحد · السعر للخيار</option><option value="multi" ${g.type === 'multi' ? 'selected' : ''}>إضافات متعددة · تُضاف للسعر</option></select>
@@ -7799,9 +7824,11 @@
       showToast(msg);
     }
     function myProdOptionsChipsHtml(p) {
-      const gs = normOptions(p.options);
-      if (!gs.length) return '';
-      return `<div class="mp-opts">${gs.map((g) => `<div class="mp-og ${g.enabled ? '' : 'off'}"><button class="mp-og-name" onclick="quickToggleOption('${esc(p.id)}','${esc(g.id)}')" aria-pressed="${g.enabled}" title="تفعيل/تعطيل المجموعة">${g.enabled ? '●' : '○'} ${esc(g.name)}</button>${g.items.map((it) => `<button class="mp-chip ${it.enabled ? 'on' : 'off'}" data-opt="${esc(it.id)}" aria-pressed="${it.enabled}" onclick="quickToggleOption('${esc(p.id)}','${esc(g.id)}','${esc(it.id)}')">${esc(it.label)}</button>`).join('')}</div>`).join('')}</div>`;
+      const gs = normOptions(p.options).filter((g) => g.id !== OCC_GID);
+      const occOn = occasionEnabled(currentAccount ? getFam(currentAccount.familyId) : null, p), occShow = occOn || !!occMarker(p) || isCakeProduct(currentAccount ? getFam(currentAccount.familyId) : null, p);
+      const occChip = occShow ? `<div class="mp-og ${occOn ? '' : 'off'}"><button class="mp-og-name" onclick="quickToggleOcc('${esc(p.id)}')" aria-pressed="${occOn}" title="تفعيل/تعطيل خيارات المناسبة">${occOn ? '●' : '○'} 🎂 خيارات المناسبة</button></div>` : '';
+      if (!gs.length && !occChip) return '';
+      return `<div class="mp-opts">${occChip}${gs.map((g) => `<div class="mp-og ${g.enabled ? '' : 'off'}"><button class="mp-og-name" onclick="quickToggleOption('${esc(p.id)}','${esc(g.id)}')" aria-pressed="${g.enabled}" title="تفعيل/تعطيل المجموعة">${g.enabled ? '●' : '○'} ${esc(g.name)}</button>${g.items.map((it) => `<button class="mp-chip ${it.enabled ? 'on' : 'off'}" data-opt="${esc(it.id)}" aria-pressed="${it.enabled}" onclick="quickToggleOption('${esc(p.id)}','${esc(g.id)}','${esc(it.id)}')">${esc(it.label)}</button>`).join('')}</div>`).join('')}</div>`;
     }
 
     // ---------- ملصق القصة/العارض ----------
@@ -8037,6 +8064,103 @@
     // عنوان الرأس حسب التبويب
     const _switchTabD1 = switchTab;
     switchTab = function (tab) { _switchTabD1(tab); try { updateHeaderD1(); } catch (e) {} };
+
+    // ==================================================================
+    //  خيارات المناسبة وعبارة الكيك (للكيك والتورتات في متاجر الحلويات)
+    //  الكشف: متجر تصنيفه «حلويات» + اسم المنتج فيه كيك/كيكة/تورتة/كعكة — أو تفعيل يدوي من التاجر
+    //  (مجموعة خيارات خاصة id=g-occasion داخل options الموجودة: مفعّلة=إجبار الظهور، معطّلة=إخفاء). لا تغيير في قاعدة البيانات.
+    // ==================================================================
+    const OCC_LIST = ['عيد ميلاد', 'تخرج', 'زواج', 'خطوبة', 'مولود جديد', 'عيد', 'رمضان', 'نجاح', 'ترقية', 'يوم التأسيس / اليوم الوطني', 'شكر وتقدير', 'أخرى'];
+    const OCC_PHRASES = {
+      'عيد ميلاد': ['عيد ميلاد سعيد يا {n}', 'كل عام وأنت بخير يا {n}', 'سنة حلوة يا {n}'],
+      'تخرج': ['مبروك التخرج', 'مبروك التخرج يا {n}', 'ألف مبروك، وإلى القمة'],
+      'زواج': ['ألف مبروك الزواج', 'بارك الله لكما وبارك عليكما', 'مبروك يا {n}، بالرفاء والبنين'],
+      'خطوبة': ['ألف مبروك الخطوبة', 'مبروك الخطوبة يا {n}', 'الله يتمم لكم على خير'],
+      'مولود جديد': ['مبروك المولود الجديد', 'بارك الله لكم في الموهوب', 'مبروك الأميرة الصغيرة'],
+      'عيد': ['عيدكم مبارك', 'كل عام وأنتم بخير', 'عيد سعيد يا {n}'],
+      'رمضان': ['رمضان كريم', 'رمضان مبارك علينا وعليكم', 'تقبّل الله طاعتكم'],
+      'نجاح': ['ألف مبروك النجاح', 'مبروك النجاح يا {n}', 'نجاح يتبعه نجاح'],
+      'ترقية': ['ألف مبروك الترقية', 'مبروك الترقية يا {n}', 'ترقية مستحقة، ألف مبروك'],
+      'يوم التأسيس / اليوم الوطني': ['كل عام والوطن بخير', 'يوم التأسيس المجيد', 'عز لنا وفخر'],
+      'شكر وتقدير': ['شكراً لك يا {n}', 'شكراً من القلب', 'ألف شكر وتقدير'],
+      'أخرى': ['ألف مبروك', 'حمدالله على السلامة', 'كل عام وأنتم بخير']
+    };
+    const CAKE_RE = /كيك|تورت|كعكة|كعكه/;
+    const occMarker = (p) => normOptions(p && p.options).find((g) => g.id === OCC_GID);
+    const isCakeProduct = (fam, p) => !!(fam && p && fam.category === 'sweets' && CAKE_RE.test(p.name || ''));
+    function occasionEnabled(fam, p) { const m = occMarker(p); return m ? m.enabled : isCakeProduct(fam, p); }
+    function occClean(o) {
+      if (!o) return null;
+      const occ = OCC_LIST.includes(o.occ) ? o.occ : '', phrase = String(o.phrase || '').replace(/\s+/g, ' ').trim().slice(0, 40), name = String(o.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      return occ || phrase || name ? { occ, phrase, name } : null;
+    }
+    const occSig = (o) => (o ? [o.occ, o.phrase, o.name].join('~') : '');
+    // أسطر العرض: [أيقونة، عنوان، قيمة]
+    function occRows(o) {
+      o = occClean(o); if (!o) return [];
+      const r = [];
+      if (o.occ) r.push(['🎂', 'المناسبة', o.occ]);
+      if (o.name) r.push(['👤', 'الاسم', o.name]);
+      if (o.phrase) r.push(['✍️', 'العبارة على الكيك', '«' + o.phrase + '»']);
+      return r;
+    }
+    const occInline = (o) => occRows(o).map((r) => r[0] + ' ' + r[1] + ': ' + r[2]).join(' · ');
+    const occMsgLines = (o) => occRows(o).map((r) => '   ' + r[0] + ' ' + r[1] + ': ' + r[2]).join('\n');
+    const occTpl = () => OCC_PHRASES[prodModal.occ.occ] || OCC_PHRASES['أخرى'];
+    // النص الذي يُكتب في الحقل: بالاسم إن وُجد، وإلا نترك «يا » ليكمل المشتري
+    const occSugText = (t) => t.replace('{n}', (prodModal.occ.name || '').trim());
+    const occSugLabel = (t) => t.replace('{n}', (prodModal.occ.name || '').trim() || '…');
+    function occSugsHtml() {
+      return occTpl().map((t, i) => `<button type="button" class="occ-sug" onclick="occPickSug(${i})">${esc(occSugLabel(t))}</button>`).join('');
+    }
+    function occBoxInner() {
+      const o = prodModal.occ;
+      return `
+        <div class="op-title">🎂 المناسبة <small>(اختياري)</small></div>
+        <div class="occ-chips" role="radiogroup" aria-label="المناسبة">${OCC_LIST.map((l, i) => `<button type="button" class="occ-chip ${o.occ === l ? 'on' : ''}" role="radio" aria-checked="${o.occ === l}" onclick="occPick(${i})">${esc(l)}</button>`).join('')}</div>
+        <div class="occ-field"><label for="occ-name">الاسم <small>(اختياري — الاسم المراد كتابته)</small></label>
+          <input id="occ-name" class="d1-input" type="text" maxlength="24" placeholder="مثال: سارة" value="${esc(o.name)}" oninput="occName(this.value)"></div>
+        <div class="occ-field"><label for="occ-phrase">العبارة على الكيك <small>(اختياري)</small><span class="occ-count" id="occ-count">${(o.phrase || '').length}/40</span></label>
+          <input id="occ-phrase" class="d1-input" type="text" maxlength="40" placeholder="مثال: عيد ميلاد سعيد يا سارة" value="${esc(o.phrase)}" oninput="occPhrase(this.value)"></div>
+        <div class="occ-sug-title">${o.occ ? 'عبارات جاهزة لـ «' + esc(o.occ) + '» — اضغط لإضافتها' : 'عبارات جاهزة — اختر المناسبة لتظهر لك عبارات أنسب'}</div>
+        <div class="occ-sugs" id="occ-sugs">${occSugsHtml()}</div>`;
+    }
+    const occasionBoxHtml = () => `<div class="occ-box" id="occ-box">${occBoxInner()}</div>`;
+    function occRerender() { const b = $('occ-box'); if (b) b.innerHTML = occBoxInner(); }
+    function occPick(i) { const l = OCC_LIST[i]; prodModal.occ.occ = prodModal.occ.occ === l ? '' : l; occRerender(); }
+    function occName(v) { prodModal.occ.name = v; const s = $('occ-sugs'); if (s) s.innerHTML = occSugsHtml(); }
+    function occPhrase(v) { prodModal.occ.phrase = v.slice(0, 40); const c = $('occ-count'); if (c) c.textContent = prodModal.occ.phrase.length + '/40'; }
+    function occPickSug(i) {
+      const t = occTpl()[i]; if (t === undefined) return;
+      prodModal.occ.phrase = occSugText(t).slice(0, 40);
+      const inp = $('occ-phrase'); if (inp) { inp.value = prodModal.occ.phrase; inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+      const c = $('occ-count'); if (c) c.textContent = prodModal.occ.phrase.length + '/40';
+    }
+    // ---------- تاجر: تفعيل/تعطيل الميزة لكل منتج ----------
+    function peOccEffective() {
+      const m = peOpts.find((g) => g.id === OCC_GID);
+      return m ? m.enabled : !!(currentAccount && currentAccount.category === 'sweets' && CAKE_RE.test($('pe-name') ? $('pe-name').value : ''));
+    }
+    const occMarkerGroup = (on) => ({ id: OCC_GID, name: 'المناسبة', type: 'single', priceMode: 'add', enabled: on, required: false, items: [{ id: OCC_GID + '-1', label: 'مناسبة', price: 0, enabled: true }] });
+    function peOccToggle() {
+      const eff = peOccEffective(), m = peOpts.find((g) => g.id === OCC_GID);
+      if (m) m.enabled = !eff;
+      else {
+        if (peOpts.length >= 8) { showToast('الحد الأقصى 8 مجموعات خيارات', 'err'); return; }
+        peOpts.push(occMarkerGroup(!eff));
+      }
+      renderPeOptions();
+    }
+    function peOccRefresh() { const b = $('peo-occ-sw'); if (b && !peOpts.some((g) => g.id === OCC_GID)) b.setAttribute('aria-checked', String(peOccEffective())); }
+    function quickToggleOcc(pid) {
+      const p = currentAccount?.products.find((x) => x.id === pid); if (!p) return;
+      const fam = getFam(currentAccount.familyId), eff = occasionEnabled(fam, p);
+      p.options = normOptions(p.options);
+      const m = p.options.find((g) => g.id === OCC_GID);
+      if (m) m.enabled = !eff; else p.options.push(occMarkerGroup(!eff));
+      persistAccount(); syncRegisteredFamilyToMap(); refreshAllViews();
+      showToast(`خيارات المناسبة ${!eff ? 'مفعّلة' : 'معطّلة'} لـ «${p.name}»`);
+    }
 
   </script>
 </body>
