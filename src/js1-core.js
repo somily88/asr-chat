@@ -118,7 +118,7 @@
       S.theme = 'light'; // تصميم «جدول اليوم» فاتح دائماً
       document.documentElement.setAttribute('data-theme', S.theme);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', '#F4F5F9');
+      if (meta) meta.setAttribute('content', '#FBF8F0');
       const btn = $('theme-btn');
       if (btn) { btn.textContent = S.theme === 'light' ? '☾' : '☀'; btn.title = S.theme === 'light' ? 'الوضع الليلي' : 'الوضع النهاري'; }
       if (typeof refreshMapPalette === 'function') { refreshMapPalette(); drawCityMap(); }

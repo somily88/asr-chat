@@ -1,22 +1,22 @@
 
     /* ==================================================================
        تصميم «جدول اليوم + القصص» (d1v2) — كحلي #14213D · زعفراني #FF8A1F
-       الخلفية #F4F5F9 · رمادي #6B7385 · أخضر واتساب #128C4A · Cairo / Changa
+       الخلفية كريمي #FBF8F0 · رمادي #6B7385 · أخضر واتساب #128C4A · Cairo / Changa
        ================================================================== */
     @font-face { font-family: 'Cairo'; src: url('fonts/cairo.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
     @font-face { font-family: 'Changa'; src: url('fonts/changa.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
     [data-theme="light"] {
       --navy: #14213D; --saf: #FF8A1F; --saf-d: #B85A00; --saf-l: #FFE9D2; --saf-xl: #FFF4E8; --mut: #6B7385; --wag: #128C4A; --line: #ECEEF4; --bd: #E1E4EC;
-      --bg-dark: #F4F5F9; --bg-page: #F4F5F9; --bg-inset: #EEF0F5; --bg-card: #FFFFFF; --bg-glass: rgba(255,255,255,.95);
+      --cream: #FBF8F0; --bg-dark: #FBF8F0; --bg-page: #FBF8F0; --bg-inset: #F4F0E6; --bg-card: #FFFFFF; --bg-glass: rgba(255,255,255,.95);
       --text-main: #14213D; --text-muted: #6B7385; --text-soft: #3A4560; --text-soft2: #14213D;
-      --border-glass: #E1E4EC; --w: 20, 33, 61; --bg-rgb: 244, 245, 249;
+      --border-glass: #E1E4EC; --w: 20, 33, 61; --bg-rgb: 251, 248, 240;
       --accent-text: #14213D; --emerald-text: #128C4A; --emerald-text2: #128C4A; --bronze-text: #B85A00; --snap-emerald: #128C4A;
       --map-bg: #EEF0F3; --shadow-card: 0 6px 18px rgba(20,33,61,.09);
     }
-    html, body { background: #F4F5F9; }
+    html, body { background: var(--cream); }
     body, button, input, select, textarea { font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
     .h, h1, h2, h3, .h2, .h3, .d1-title { font-family: 'Changa', 'Cairo', sans-serif; }
-    .app-shell { background: #F4F5F9; border-inline: none; box-shadow: 0 0 40px rgba(20,33,61,.08); }
+    .app-shell { background: var(--cream); border-inline: none; box-shadow: 0 0 40px rgba(20,33,61,.08); }
     [hidden] { display: none !important; }
     .err-text { color: #C2410C; font-size: 11.5px; font-weight: 700; line-height: 1.5; }
 
@@ -67,7 +67,7 @@
     .d1-bar.muted-line { font-size: 11.5px; font-weight: 700; color: var(--mut); }
 
     /* ---------- الرأس ---------- */
-    .top-header.d1-head { background: #F4F5F9; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 6px; }
+    .top-header.d1-head { background: var(--cream); padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 6px; }
     .d1-greet-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .d1-greet { min-width: 0; }
     .d1-hello { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mut); font-weight: 600; white-space: nowrap; overflow: hidden; }
@@ -193,9 +193,9 @@
     .d1-nav .nav-badge { top: -2px; right: calc(50% - 26px); background: var(--saf); color: #fff; font-size: 10px; min-width: 17px; height: 17px; border: 2px solid #fff; z-index: 2; }
 
     /* ---------- صفحات كاملة (المنتج، السلة، الجدول) ---------- */
-    .drawer-backdrop.d1-full { background: #F4F5F9; backdrop-filter: none; align-items: stretch; z-index: 78; }
-    .d1-page { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; background: #F4F5F9; color: var(--navy); display: flex; flex-direction: column; position: relative; -webkit-overflow-scrolling: touch; }
-    .d1-pagehead { position: sticky; top: 0; z-index: 6; background: #F4F5F9; display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 10px; }
+    .drawer-backdrop.d1-full { background: var(--cream); backdrop-filter: none; align-items: stretch; z-index: 78; }
+    .d1-page { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--cream); color: var(--navy); display: flex; flex-direction: column; position: relative; -webkit-overflow-scrolling: touch; }
+    .d1-pagehead { position: sticky; top: 0; z-index: 6; background: var(--cream); display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 10px; }
     .d1-back { width: 44px; height: 44px; border-radius: 14px; background: #fff; border: none; color: var(--navy); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(20,33,61,.08); cursor: pointer; flex-shrink: 0; font-size: 0; }
     .d1-ptitle { font-size: 26px; font-weight: 700; margin: 0; color: var(--navy); line-height: 1.2; flex: 1; }
     .d1-pagehead .grow { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; }
@@ -364,7 +364,7 @@
     .sv-sheet-body { background: #fff; color: var(--navy); }
 
     /* ---------- «قصة جديدة» ---------- */
-    .fullscreen-modal.d1-add { background: #F4F5F9; color: var(--navy); justify-content: flex-start; }
+    .fullscreen-modal.d1-add { background: var(--cream); color: var(--navy); justify-content: flex-start; }
     .as-body { flex: 1; min-height: 0; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 120px; }
     .as-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .as-store { display: inline-flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; height: 40px; padding: 0 12px; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 8px rgba(20,33,61,.08); white-space: nowrap; overflow: hidden; max-width: 50%; }
@@ -493,7 +493,7 @@
     .cp-actions { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 
     /* ---------- الخريطة (Leaflet) ---------- */
-    body[data-tab="map"] .top-header.d1-head { position: absolute; top: 0; left: 0; right: 0; z-index: 45; background: linear-gradient(180deg, rgba(244,245,249,.92), rgba(244,245,249,0)); padding-bottom: 14px; pointer-events: none; }
+    body[data-tab="map"] .top-header.d1-head { position: absolute; top: 0; left: 0; right: 0; z-index: 45; background: linear-gradient(180deg, rgba(251,248,240,.92), rgba(251,248,240,0)); padding-bottom: 14px; pointer-events: none; }
     body[data-tab="map"] .d1-head > * { pointer-events: auto; }
     body[data-tab="map"] .d1-greet-row, body[data-tab="map"] .d1-loc { display: none; }
     body[data-tab="map"] .d1-head .search-row { margin-top: 0; }
@@ -580,3 +580,67 @@
     .install-banner .ib-btn { background: var(--navy); color: #fff; }
 .ct-nodel{display:flex;align-items:center;gap:6px;margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:#F4F5F9;color:#6B7385;font-size:12.5px;font-weight:700}
 .ct-nodel svg{flex:none;color:#14213D}
+
+    /* ==================================================================
+       شاشة «حسابي» بنفس لغة d1: بطاقات بيضاء مدوّرة · كحلي للإجراء الأساسي · زعفراني للإضافة/التفعيل
+       (مقيّدة بـ #view-profile و ورقة التسجيل #auth-sheet-inner — لا تغيّر التخطيط ولا السلوك)
+       ================================================================== */
+    #view-profile { background: var(--cream); }
+    #view-profile .panel-box { background: #fff; border: none; border-radius: 22px; padding: 15px; box-shadow: 0 2px 10px rgba(20,33,61,.06); }
+    #view-profile .h2, #view-profile .h3 { color: var(--navy); font-family: 'Changa', 'Cairo', sans-serif; }
+    #view-profile .muted { color: var(--mut); }
+    #view-profile .em { color: var(--wag); font-weight: 700; }
+    #view-profile .price { color: var(--navy); }
+    #view-profile .offline-note { color: var(--mut); background: #F4F5F9; border-radius: 12px; padding: 8px 10px; }
+    /* التبويب المزدوج */
+    #view-profile .auth-switch-tabs, #auth-sheet-inner .auth-switch-tabs { background: #E6E9F2; border: none; border-radius: 16px; padding: 4px; gap: 4px; }
+    #view-profile .auth-tab-btn, #auth-sheet-inner .auth-tab-btn { border-radius: 12px; height: 34px; padding: 0 6px; color: var(--mut); font: inherit; font-size: 12.5px; font-weight: 700; }
+    #view-profile .auth-tab-btn.active, #auth-sheet-inner .auth-tab-btn.active { background: var(--navy); color: #fff; }
+    /* الحقول */
+    #view-profile .field-label, #auth-sheet-inner .field-label { color: var(--navy); font-size: 12px; font-weight: 700; }
+    #view-profile .dark-input, #auth-sheet-inner .dark-input { background: #fff; border: 1.5px solid var(--bd); border-radius: 14px; color: var(--navy); font-family: inherit; font-weight: 600; padding: 0 14px; min-height: 44px; }
+    #view-profile textarea.dark-input, #auth-sheet-inner textarea.dark-input { padding: 10px 14px; }
+    #view-profile .dark-input:focus, #auth-sheet-inner .dark-input:focus { border-color: var(--navy); }
+    #view-profile .dark-input::placeholder, #auth-sheet-inner .dark-input::placeholder { color: #9AA1B3; font-weight: 500; }
+    #view-profile .pdf-drop-box { border: 1.5px dashed #F5B97A; background: var(--saf-xl); border-radius: 16px; color: var(--navy); }
+    #view-profile .pdf-drop-box.attached { border-color: var(--wag); background: #E5F3EA; }
+    /* الأزرار */
+    #view-profile .btn, #auth-sheet-inner .btn { border-radius: 14px; padding: 11px 14px; font-family: inherit; font-size: 13px; font-weight: 800; }
+    #view-profile .btn.sm, #auth-sheet-inner .btn.sm { height: 34px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
+    #view-profile .btn-yellow, #auth-sheet-inner .btn-yellow { background: var(--navy); color: #fff; }
+    #view-profile .btn-emerald { background: var(--saf); color: #fff; box-shadow: 0 6px 14px rgba(255,138,31,.28); }
+    #view-profile .btn.sm.btn-emerald { box-shadow: none; }
+    #view-profile .btn-ghost, #auth-sheet-inner .btn-ghost { background: #F4F5F9; border: none; color: var(--navy); }
+    #view-profile .btn-danger { background: #FFF1EA; border: none; color: #C2410C; }
+    #view-profile .btn[style*="snap-yellow"] { box-shadow: inset 0 0 0 1.5px var(--saf); }
+    #view-profile .link-btn { color: var(--saf-d); }
+    #view-profile .d1-row-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #F4F5F9; border: none; border-radius: 14px; padding: 12px 14px; color: var(--navy); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    /* المتابعة */
+    #view-profile .follow-btn.following { background: #E6E9F2; border: none; color: var(--navy); font-weight: 700; }
+    #view-profile .follow-btn { border-color: var(--saf-l); background: var(--saf-xl); color: var(--saf-d); }
+    /* مفاتيح التفعيل بنفس مفتاح d1 الزعفراني */
+    #view-profile .switch { background: #D6DAE4; }
+    #view-profile .switch::after { box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+    #view-profile .switch[aria-checked="true"] { background: var(--saf); }
+    /* شارات وخطط */
+    #view-profile .verified-badge { background: #E5F3EA; border-color: #BFE3CB; color: var(--wag); }
+    #view-profile .plan-tag-badge.free { background: #F0F1F5; border-color: var(--bd); color: var(--mut); }
+    #view-profile .plan-tag-badge.bronze, #view-profile .plan-tag-badge.premium { background: var(--saf-l); border-color: #F5B97A; color: var(--saf-d); }
+    #view-profile .ring-emerald { background: var(--wag); box-shadow: none; }
+    #view-profile .ring-yellow { background: var(--saf); box-shadow: none; }
+    #view-profile .avatar-md { border-color: var(--saf); }
+    #view-profile .tier-card { background: #F7F8FB; border: 1.5px solid var(--bd); border-radius: 16px; }
+    #view-profile .tier-card.active-tier, #view-profile .tier-card.bronze-tier.active-tier { border-color: var(--saf); box-shadow: 0 0 0 3px var(--saf-l); }
+    #view-profile .tier-popular-tag { background: var(--saf); color: #fff; }
+    #view-profile .tier-features-list { color: var(--text-soft); }
+    #view-profile .progress-bar-bg { background: #E6E9F2; border: none; height: 8px; }
+    #view-profile .progress-bar-fill { background: var(--saf); }
+    /* إحصاءات وقوائم */
+    #view-profile .stat-tile, #view-profile .coupon-chip-row, #view-profile .ms-sum, #view-profile .install-row { background: #F4F5F9; border: none; border-radius: 14px; }
+    #view-profile .stat-val { color: var(--navy); font-family: 'Changa', 'Cairo', sans-serif; }
+    #view-profile .my-prod { background: #F7F8FB; border: 1.5px solid var(--bd); border-radius: 16px; }
+    #view-profile .my-prod.pinned { border-color: var(--saf); }
+    #view-profile .pinned-pill { background: var(--saf-l); color: var(--saf-d); }
+    #view-profile .empty-state { color: var(--mut); }
+    #view-profile .empty-state b { color: var(--navy); }
+

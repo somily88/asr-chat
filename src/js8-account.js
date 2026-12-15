@@ -189,7 +189,7 @@
         container.innerHTML = `${buyerPanelHtml()}
           <div class="panel-box col" style="gap:11px;">
             <div style="text-align:center; padding:4px 0;">
-              <div style="width:46px; height:46px; border-radius:15px; background:rgba(16,185,129,0.16); color:var(--emerald-text2); display:flex; align-items:center; justify-content:center; margin:0 auto 7px; font-size:21px;">🏪</div>
+              <div style="width:46px; height:46px; border-radius:15px; background:var(--saf-xl); color:var(--saf-d); display:flex; align-items:center; justify-content:center; margin:0 auto 7px; font-size:21px;">🏪</div>
               <h2 class="h2">بوابة الأسر المنتجة</h2>
               <p class="small muted" style="margin-top:3px;">سجّل متجرك وأرفق وثيقة الأسر المنتجة (PDF) للحصول على شارة بائع موثق ✓ والظهور على الخريطة</p>
             </div>
