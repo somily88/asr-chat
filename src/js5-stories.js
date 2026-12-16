@@ -51,7 +51,9 @@
     function storyItemHTML(fam, st, opts = {}) {
       const e = st.emoji || CAT_EMOJI[fam.category] || '🍽️';
       let h = '';
-      if (st.media) {
+      if (st.video && opts.viewer) {
+        h += `<video class="sl-img sl-video" src="${esc(st.video)}" ${st.media ? `poster="${esc(st.media)}"` : ''} playsinline muted autoplay loop preload="auto"></video>`;
+      } else if (st.media) {
         h += `<img class="sl-img" src="${esc(st.media)}" alt="${esc(st.caption || fam.name)}" data-fb="${esc(e)}" data-fbseed="${esc(st.id)}" data-tall="1" draggable="false">`;
       } else {
         const hue = hashStr(String(st.id)) % 360;

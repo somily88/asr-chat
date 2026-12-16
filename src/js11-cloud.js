@@ -256,7 +256,7 @@
     async function ensureUploaded(url, kind, id) {
       if (!url || !String(url).startsWith('data:')) return url || '';
       const blob = dataUrlToBlob(url);
-      const ext = blob.type === 'image/png' ? 'png' : (blob.type === 'image/webp' ? 'webp' : 'jpg');
+      const ext = blob.type === 'image/png' ? 'png' : (blob.type === 'image/webp' ? 'webp' : blob.type.startsWith('video/') ? (blob.type.includes('mp4') ? 'mp4' : 'webm') : 'jpg');
       const path = `${cloudUser.id}/${kind}-${String(id).replace(/[^\w-]/g, '')}-${Date.now()}.${ext}`;
       const { error } = await sb.storage.from('media').upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
       if (error) throw error;
@@ -319,6 +319,7 @@
         const known = new Set(a.cloudStoryIds || []);
         for (const st of a.stories.filter((s) => !known.has(s.id))) {
           st.media = await ensureUploaded(st.media, 'story', st.id);
+          if (st.video) st.video = await ensureUploaded(st.video, 'story-video', st.id);
           r = await sb.from('stories').insert({ id: st.id, store_id: a.familyId, ...storyRowFields(st, keepP) });
           if (r.error) throw r.error;
           known.add(st.id); st.dirty = false;
@@ -326,6 +327,7 @@
         // قصص موجودة تغيّرت (نشر مسودة، تعديل الكمية المتبقية…)
         for (const st of a.stories.filter((s) => known.has(s.id) && s.dirty)) {
           st.media = await ensureUploaded(st.media, 'story', st.id);
+          if (st.video) st.video = await ensureUploaded(st.video, 'story-video', st.id);
           r = await sb.from('stories').update(storyRowFields(st, keepP)).eq('id', st.id);
           if (r.error) throw r.error;
           st.dirty = false;

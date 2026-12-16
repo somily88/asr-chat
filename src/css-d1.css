@@ -665,32 +665,42 @@
     .peo-occ small { font-size: 10.5px; color: var(--mut); line-height: 1.5; display: block; margin-top: 2px; }
 
 
-    /* ==================== شاشة الافتتاح المتحركة (شعار OC المعتمد) ==================== */
-    @font-face { font-family: 'Baloo Bhaijaan 2'; font-weight: 700; font-display: block; src: url('fonts/baloo-bhaijaan2-subset.woff2') format('woff2'); }
-    .splash { position: fixed; inset: 0; z-index: 9999; background: #FBF8F0; display: flex; align-items: center; justify-content: center; transition: opacity .35s ease; animation: ocFade 2.45s linear forwards; }
-    .splash.splash-out { opacity: 0; pointer-events: none; }
-    @keyframes ocFade { 0%,87.755% { opacity: 1; } 100% { opacity: 0; } }
-    .oc-wrap { display: flex; flex-direction: column; align-items: center; transform: translateY(-3vh); }
-    .oc-logo { width: min(58vw, 230px); aspect-ratio: 467 / 374; transform-origin: 50% 50%; animation: ocSettle 2.45s cubic-bezier(.34,.9,.4,1) forwards; }
-    .oc-logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    .oc-logo path, .oc-logo g { opacity: 0; }
-    @keyframes ocSettle {
-      0%,69.388% { transform: scale(1); }
-      75.918% { transform: scale(1.035); }
-      84.082% { transform: scale(1); }
-      100% { transform: scale(1); }
-    }
-    .oc-word { margin-top: 22px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif; font-weight: 700; font-size: 40px; line-height: 1.3; color: #0D2551; opacity: 0; animation: ocWord 2.45s cubic-bezier(.2,.7,.3,1) forwards; }
-    @keyframes ocWord {
-      0%,67.755% { opacity: 0; transform: translateY(10px); }
-      81.633% { opacity: 1; transform: translateY(0); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .ocb0{animation:ocShow0 2.45s linear forwards}@keyframes ocShow0{0%,3.956%{opacity:0;animation-timing-function:step-end}3.966%,100%{opacity:1}}.ocb1{animation:ocShow1 2.45s linear forwards}@keyframes ocShow1{0%,4.656%{opacity:0;animation-timing-function:step-end}4.666%,100%{opacity:1}}.ocb2{animation:ocShow2 2.45s linear forwards}@keyframes ocShow2{0%,5.356%{opacity:0;animation-timing-function:step-end}5.366%,100%{opacity:1}}.ocb3{animation:ocShow3 2.45s linear forwards}@keyframes ocShow3{0%,6.056%{opacity:0;animation-timing-function:step-end}6.066%,100%{opacity:1}}.ocb4{animation:ocShow4 2.45s linear forwards}@keyframes ocShow4{0%,6.757%{opacity:0;animation-timing-function:step-end}6.767%,100%{opacity:1}}.ocb5{animation:ocShow5 2.45s linear forwards}@keyframes ocShow5{0%,7.457%{opacity:0;animation-timing-function:step-end}7.467%,100%{opacity:1}}.ocb6{animation:ocShow6 2.45s linear forwards}@keyframes ocShow6{0%,8.157%{opacity:0;animation-timing-function:step-end}8.167%,100%{opacity:1}}.ocb7{animation:ocShow7 2.45s linear forwards}@keyframes ocShow7{0%,8.858%{opacity:0;animation-timing-function:step-end}8.868%,100%{opacity:1}}.ocb8{animation:ocShow8 2.45s linear forwards}@keyframes ocShow8{0%,9.558%{opacity:0;animation-timing-function:step-end}9.568%,100%{opacity:1}}.ocb9{animation:ocShow9 2.45s linear forwards}@keyframes ocShow9{0%,10.258%{opacity:0;animation-timing-function:step-end}10.268%,100%{opacity:1}}.ocb10{animation:ocShow10 2.45s linear forwards}@keyframes ocShow10{0%,10.958%{opacity:0;animation-timing-function:step-end}10.968%,100%{opacity:1}}.ocb11{animation:ocShow11 2.45s linear forwards}@keyframes ocShow11{0%,11.659%{opacity:0;animation-timing-function:step-end}11.669%,100%{opacity:1}}.ocb12{animation:ocShow12 2.45s linear forwards}@keyframes ocShow12{0%,12.359%{opacity:0;animation-timing-function:step-end}12.369%,100%{opacity:1}}.ocb13{animation:ocShow13 2.45s linear forwards}@keyframes ocShow13{0%,13.059%{opacity:0;animation-timing-function:step-end}13.069%,100%{opacity:1}}.ocb14{animation:ocShow14 2.45s linear forwards}@keyframes ocShow14{0%,13.760%{opacity:0;animation-timing-function:step-end}13.770%,100%{opacity:1}}.ocb15{animation:ocShow15 2.45s linear forwards}@keyframes ocShow15{0%,14.460%{opacity:0;animation-timing-function:step-end}14.470%,100%{opacity:1}}.ocb16{animation:ocShow16 2.45s linear forwards}@keyframes ocShow16{0%,15.160%{opacity:0;animation-timing-function:step-end}15.170%,100%{opacity:1}}.ocb17{animation:ocShow17 2.45s linear forwards}@keyframes ocShow17{0%,15.860%{opacity:0;animation-timing-function:step-end}15.870%,100%{opacity:1}}.ocb18{animation:ocShow18 2.45s linear forwards}@keyframes ocShow18{0%,16.561%{opacity:0;animation-timing-function:step-end}16.571%,100%{opacity:1}}.ocb19{animation:ocShow19 2.45s linear forwards}@keyframes ocShow19{0%,17.261%{opacity:0;animation-timing-function:step-end}17.271%,100%{opacity:1}}.ocb20{animation:ocShow20 2.45s linear forwards}@keyframes ocShow20{0%,17.961%{opacity:0;animation-timing-function:step-end}17.971%,100%{opacity:1}}.ocb21{animation:ocShow21 2.45s linear forwards}@keyframes ocShow21{0%,18.661%{opacity:0;animation-timing-function:step-end}18.671%,100%{opacity:1}}.ocb22{animation:ocShow22 2.45s linear forwards}@keyframes ocShow22{0%,19.362%{opacity:0;animation-timing-function:step-end}19.372%,100%{opacity:1}}.ocb23{animation:ocShow23 2.45s linear forwards}@keyframes ocShow23{0%,20.062%{opacity:0;animation-timing-function:step-end}20.072%,100%{opacity:1}}.ocb24{animation:ocShow24 2.45s linear forwards}@keyframes ocShow24{0%,20.762%{opacity:0;animation-timing-function:step-end}20.772%,100%{opacity:1}}.ocb25{animation:ocShow25 2.45s linear forwards}@keyframes ocShow25{0%,21.463%{opacity:0;animation-timing-function:step-end}21.473%,100%{opacity:1}}.ocb26{animation:ocShow26 2.45s linear forwards}@keyframes ocShow26{0%,22.163%{opacity:0;animation-timing-function:step-end}22.173%,100%{opacity:1}}.ocb27{animation:ocShow27 2.45s linear forwards}@keyframes ocShow27{0%,22.863%{opacity:0;animation-timing-function:step-end}22.873%,100%{opacity:1}}.ocb28{animation:ocShow28 2.45s linear forwards}@keyframes ocShow28{0%,23.563%{opacity:0;animation-timing-function:step-end}23.573%,100%{opacity:1}}.ocb29{animation:ocShow29 2.45s linear forwards}@keyframes ocShow29{0%,24.264%{opacity:0;animation-timing-function:step-end}24.274%,100%{opacity:1}}.ocb30{animation:ocShow30 2.45s linear forwards}@keyframes ocShow30{0%,24.964%{opacity:0;animation-timing-function:step-end}24.974%,100%{opacity:1}}.ocb31{animation:ocShow31 2.45s linear forwards}@keyframes ocShow31{0%,25.664%{opacity:0;animation-timing-function:step-end}25.674%,100%{opacity:1}}.ocb32{animation:ocShow32 2.45s linear forwards}@keyframes ocShow32{0%,26.365%{opacity:0;animation-timing-function:step-end}26.375%,100%{opacity:1}}.ocb33{animation:ocShow33 2.45s linear forwards}@keyframes ocShow33{0%,27.065%{opacity:0;animation-timing-function:step-end}27.075%,100%{opacity:1}}.ocb34{animation:ocShow34 2.45s linear forwards}@keyframes ocShow34{0%,27.765%{opacity:0;animation-timing-function:step-end}27.775%,100%{opacity:1}}.ocb35{animation:ocShow35 2.45s linear forwards}@keyframes ocShow35{0%,28.465%{opacity:0;animation-timing-function:step-end}28.475%,100%{opacity:1}}.ocb36{animation:ocShow36 2.45s linear forwards}@keyframes ocShow36{0%,29.166%{opacity:0;animation-timing-function:step-end}29.176%,100%{opacity:1}}.ocb37{animation:ocShow37 2.45s linear forwards}@keyframes ocShow37{0%,29.866%{opacity:0;animation-timing-function:step-end}29.876%,100%{opacity:1}}.ocb38{animation:ocShow38 2.45s linear forwards}@keyframes ocShow38{0%,30.566%{opacity:0;animation-timing-function:step-end}30.576%,100%{opacity:1}}.ocb39{animation:ocShow39 2.45s linear forwards}@keyframes ocShow39{0%,31.267%{opacity:0;animation-timing-function:step-end}31.277%,100%{opacity:1}}.ocb40{animation:ocShow40 2.45s linear forwards}@keyframes ocShow40{0%,31.967%{opacity:0;animation-timing-function:step-end}31.977%,100%{opacity:1}}.ocb41{animation:ocShow41 2.45s linear forwards}@keyframes ocShow41{0%,32.667%{opacity:0;animation-timing-function:step-end}32.677%,100%{opacity:1}}.ocb42{animation:ocShow42 2.45s linear forwards}@keyframes ocShow42{0%,33.367%{opacity:0;animation-timing-function:step-end}33.377%,100%{opacity:1}}.ocb43{animation:ocShow43 2.45s linear forwards}@keyframes ocShow43{0%,34.068%{opacity:0;animation-timing-function:step-end}34.078%,100%{opacity:1}}.ocb44{animation:ocShow44 2.45s linear forwards}@keyframes ocShow44{0%,34.768%{opacity:0;animation-timing-function:step-end}34.778%,100%{opacity:1}}.ocb45{animation:ocShow45 2.45s linear forwards}@keyframes ocShow45{0%,35.468%{opacity:0;animation-timing-function:step-end}35.478%,100%{opacity:1}}.ocb46{animation:ocShow46 2.45s linear forwards}@keyframes ocShow46{0%,36.168%{opacity:0;animation-timing-function:step-end}36.178%,100%{opacity:1}}.ocb47{animation:ocShow47 2.45s linear forwards}@keyframes ocShow47{0%,36.869%{opacity:0;animation-timing-function:step-end}36.879%,100%{opacity:1}}.ocb48{animation:ocShow48 2.45s linear forwards}@keyframes ocShow48{0%,37.595%{opacity:0;animation-timing-function:step-end}37.605%,100%{opacity:1}}.ocb49{animation:ocShow49 2.45s linear forwards}@keyframes ocShow49{0%,38.952%{opacity:0;animation-timing-function:step-end}38.962%,100%{opacity:1}}.ocb50{animation:ocShow50 2.45s linear forwards}@keyframes ocShow50{0%,40.309%{opacity:0;animation-timing-function:step-end}40.319%,100%{opacity:1}}.ocb51{animation:ocShow51 2.45s linear forwards}@keyframes ocShow51{0%,41.666%{opacity:0;animation-timing-function:step-end}41.676%,100%{opacity:1}}.ocb52{animation:ocShow52 2.45s linear forwards}@keyframes ocShow52{0%,43.023%{opacity:0;animation-timing-function:step-end}43.033%,100%{opacity:1}}.ocb53{animation:ocShow53 2.45s linear forwards}@keyframes ocShow53{0%,44.380%{opacity:0;animation-timing-function:step-end}44.390%,100%{opacity:1}}.ocb54{animation:ocShow54 2.45s linear forwards}@keyframes ocShow54{0%,45.737%{opacity:0;animation-timing-function:step-end}45.747%,100%{opacity:1}}.ocb55{animation:ocShow55 2.45s linear forwards}@keyframes ocShow55{0%,47.094%{opacity:0;animation-timing-function:step-end}47.104%,100%{opacity:1}}.ocb56{animation:ocShow56 2.45s linear forwards}@keyframes ocShow56{0%,48.451%{opacity:0;animation-timing-function:step-end}48.461%,100%{opacity:1}}.ocb57{animation:ocShow57 2.45s linear forwards}@keyframes ocShow57{0%,49.808%{opacity:0;animation-timing-function:step-end}49.818%,100%{opacity:1}}.ocb58{animation:ocShow58 2.45s linear forwards}@keyframes ocShow58{0%,51.165%{opacity:0;animation-timing-function:step-end}51.175%,100%{opacity:1}}.ocb59{animation:ocShow59 2.45s linear forwards}@keyframes ocShow59{0%,52.521%{opacity:0;animation-timing-function:step-end}52.531%,100%{opacity:1}}.ocb60{animation:ocShow60 2.45s linear forwards}@keyframes ocShow60{0%,53.878%{opacity:0;animation-timing-function:step-end}53.888%,100%{opacity:1}}.ocb61{animation:ocShow61 2.45s linear forwards}@keyframes ocShow61{0%,55.235%{opacity:0;animation-timing-function:step-end}55.245%,100%{opacity:1}}.ocb62{animation:ocShow62 2.45s linear forwards}@keyframes ocShow62{0%,56.592%{opacity:0;animation-timing-function:step-end}56.602%,100%{opacity:1}}.ocb63{animation:ocShow63 2.45s linear forwards}@keyframes ocShow63{0%,57.949%{opacity:0;animation-timing-function:step-end}57.959%,100%{opacity:1}}.occ0{animation:ocCap0 2.45s linear forwards}@keyframes ocCap0{0%,59.524%{opacity:0;animation-timing-function:step-end}59.534%,100%{opacity:1}}.occ1{animation:ocCap1 2.45s linear forwards}@keyframes ocCap1{0%,60.282%{opacity:0;animation-timing-function:step-end}60.292%,100%{opacity:1}}.occ2{animation:ocCap2 2.45s linear forwards}@keyframes ocCap2{0%,61.040%{opacity:0;animation-timing-function:step-end}61.050%,100%{opacity:1}}.occ3{animation:ocCap3 2.45s linear forwards}@keyframes ocCap3{0%,61.798%{opacity:0;animation-timing-function:step-end}61.808%,100%{opacity:1}}.occ4{animation:ocCap4 2.45s linear forwards}@keyframes ocCap4{0%,62.556%{opacity:0;animation-timing-function:step-end}62.566%,100%{opacity:1}}.occ5{animation:ocCap5 2.45s linear forwards}@keyframes ocCap5{0%,63.314%{opacity:0;animation-timing-function:step-end}63.324%,100%{opacity:1}}.occ6{animation:ocCap6 2.45s linear forwards}@keyframes ocCap6{0%,64.072%{opacity:0;animation-timing-function:step-end}64.082%,100%{opacity:1}}.occ7{animation:ocCap7 2.45s linear forwards}@keyframes ocCap7{0%,64.830%{opacity:0;animation-timing-function:step-end}64.840%,100%{opacity:1}}.occ8{animation:ocCap8 2.45s linear forwards}@keyframes ocCap8{0%,65.588%{opacity:0;animation-timing-function:step-end}65.598%,100%{opacity:1}}.occ9{animation:ocCap9 2.45s linear forwards}@keyframes ocCap9{0%,66.346%{opacity:0;animation-timing-function:step-end}66.356%,100%{opacity:1}}.occ10{animation:ocCap10 2.45s linear forwards}@keyframes ocCap10{0%,67.104%{opacity:0;animation-timing-function:step-end}67.114%,100%{opacity:1}}.occ11{animation:ocCap11 2.45s linear forwards}@keyframes ocCap11{0%,67.862%{opacity:0;animation-timing-function:step-end}67.872%,100%{opacity:1}}.occ12{animation:ocCap12 2.45s linear forwards}@keyframes ocCap12{0%,68.620%{opacity:0;animation-timing-function:step-end}68.630%,100%{opacity:1}}.occ13{animation:ocCap13 2.45s linear forwards}@keyframes ocCap13{0%,69.378%{opacity:0;animation-timing-function:step-end}69.388%,100%{opacity:1}}.oc-fin{animation:ocFin 2.45s linear forwards}@keyframes ocFin{0%,69.796%{opacity:0}69.806%,100%{opacity:1}}
-    @media (prefers-reduced-motion: reduce) {
-      .splash, .oc-logo, .oc-word, .oc-logo path, .oc-logo g { animation: none; }
-      .oc-logo path, .oc-logo g, .oc-word { opacity: 1; transform: none; }
-    }
+/* ==================== شاشة الافتتاح المتحركة (الشعار البرتقالي الجديد) ==================== */
+@font-face { font-family: 'Baloo Bhaijaan 2'; font-weight: 700; font-display: block; src: url('fonts/baloo-bhaijaan2-subset.woff2') format('woff2'); }
+.splash { position: fixed; inset: 0; z-index: 9999; background: #FBF8F0; display: flex; align-items: center; justify-content: center; transition: opacity .35s ease; animation: olgFade 2.45s linear forwards; }
+.splash.splash-out { opacity: 0; pointer-events: none; }
+@keyframes olgFade { 0%,87.755% { opacity: 1; } 100% { opacity: 0; } }
+.olg-wrap { display: flex; flex-direction: column; align-items: center; transform: translateY(-3vh); }
+.olg-logo { height: min(33vh, 270px); aspect-ratio: 344 / 572; transform-origin: 50% 50%; animation: olgSettle 2.45s cubic-bezier(.34,.9,.4,1) forwards; }
+.olg-logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* الرسم: خط منتصف مخفي يعمل كقناع فوق الشعار المتجه، يبدأ من أعلى الحلقة */
+.olg-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.olg-a { animation: olgDrawA 2.45s linear forwards; }
+.olg-b { animation: olgDrawB 2.45s linear forwards; }
+.olg-c { animation: olgDrawC 2.45s linear forwards; }
+/* الفرع القصير: من أعلى الحلقة إلى طرفها الداخلي */
+@keyframes olgDrawA { 0%,1.224% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.4,0,.35,1); } 39.983%,100% { stroke-dashoffset: 0; } }
+/* الفرع الطويل: من أعلى الحلقة نزولاً يساراً ثم عبر التقاطع إلى الذيل السفلي الأيمن */
+@keyframes olgDrawB { 0%,1.224% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.4,0,.35,1); } 69.388%,100% { stroke-dashoffset: 0; } }
+/* القطعة السفلية: من طرفها العلوي الأيسر حول الأسفل إلى طرفها الأيمن، تنتهي مع الذيل */
+@keyframes olgDrawC { 0%,40.905% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.4,0,.35,1); } 69.388%,100% { stroke-dashoffset: 0; } }
+@keyframes olgSettle {
+  0%,69.388% { transform: scale(1); }
+  75.918% { transform: scale(1.035); }
+  84.082% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+.olg-word { margin-top: 22px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif; font-weight: 700; font-size: 40px; line-height: 1.3; color: #14254A; opacity: 0; animation: olgWord 2.45s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes olgWord {
+  0%,67.755% { opacity: 0; transform: translateY(10px); }
+  81.633% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash, .olg-logo, .olg-word, .olg-draw { animation: none; }
+  .olg-draw { stroke-dashoffset: 0; }
+  .olg-word { opacity: 1; transform: none; }
+}
 
     /* ==================== السلة في مكان «حجز مسبق» + الكاميرا مكان السلة ==================== */
     .d1-seg.d1-seg-cart { color: var(--navy); }
@@ -773,3 +783,28 @@
     .d1-nav #nav-camera .ico svg { width: 26px; height: 26px; }
     .d1-nav #nav-camera .nl { display: none; }
     .d1-nav .nav-badge { top: 0; right: calc(50% - 22px); }
+
+    /* ==================== ورقة «تصفية النتائج» بألوان d1 ==================== */
+    #filters-sheet .fs-chip.filter-chip, #filters-sheet .fs-chip.sort-chip { background: #fff; border: 1px solid var(--bd); color: var(--navy); }
+    #filters-sheet .fs-chip.active { background: var(--navy) !important; color: #fff !important; border-color: var(--navy) !important; }
+    #filters-sheet .fs-seg { background: #FBF8F0; border: 1px solid var(--bd); }
+    #filters-sheet .fs-seg .radius-chip { color: var(--navy); }
+    #filters-sheet .fs-seg .radius-chip.active { background: var(--navy); color: #fff; font-weight: 800; }
+    #filters-sheet .fs-toggle { background: #FBF8F0; border: 1px solid var(--line); color: var(--navy); }
+    #filters-sheet .switch { background: #D6DAE4; }
+    #filters-sheet .switch[aria-checked="true"] { background: var(--saf); }
+    #filters-sheet .fs-head .link-btn { color: var(--saf-d); }
+    #filters-sheet .fs-apply { background: var(--navy); color: #fff; }
+    #filters-sheet .fs-cancel { background: #F1F2F6; border: none; color: var(--navy); }
+    #filters-sheet .fs-title { color: var(--navy); }
+    .as-preview video.as-preview-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ===== d1 palette for leftover yellow / old green inside sheets ===== */
+    #family-sheet .seg-btn.active { background: var(--navy); color: #fff; }
+    #family-sheet .add-btn:not(:disabled) { background: var(--saf); color: #fff; }
+    #store-edit-modal .btn-emerald, #product-edit-modal .btn-emerald, #order-done-modal .btn-emerald { background: var(--saf); color: #fff; }
+    #ios-install-modal .iis-n { background: var(--navy); color: #fff; }
+    #ios-install-modal .btn-yellow { background: var(--navy); color: #fff; }
+
+    #chat-modal .chat-send { background: var(--navy); color: #fff; }
+    #chat-modal .ib-btn { background: #fff; border: 1px solid var(--bd); color: var(--navy); }

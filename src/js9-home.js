@@ -54,7 +54,7 @@
         <div class="fs-sec"><div class="fs-label">الفئة</div>
           <div class="fs-chips">${cats.map(([k, l]) => `<button class="filter-chip fs-chip ${activeCategory === k ? 'active' : ''}" data-cat="${k}" aria-pressed="${activeCategory === k}" onclick="setCategoryFilter('${k}')">${l}</button>`).join('')}</div></div>
         <div class="fs-sec"><div class="fs-label">المسافة</div>
-          <div class="fs-seg">${[2, 5, 10].map((km) => `<button class="radius-chip ${searchRadiusKm === km ? 'active' : ''}" data-km="${km}" aria-pressed="${searchRadiusKm === km}" onclick="setSearchRadius(${km})">${km} كم</button>`).join('')}</div></div>
+          <div class="fs-seg">${[3, 5, 10].map((km) => `<button class="radius-chip ${searchRadiusKm === km ? 'active' : ''}" data-km="${km}" aria-pressed="${searchRadiusKm === km}" onclick="setSearchRadius(${km})">${km} كم</button>`).join('')}</div></div>
         <div class="fs-sec"><div class="fs-label">الترتيب</div>
           <div class="fs-chips">${Object.entries(SORT_LABELS).map(([k, l]) => `<button class="sort-chip fs-chip ${S.sort === k ? 'active' : ''}" aria-pressed="${S.sort === k}" onclick="setSort('${k}')">${l}</button>`).join('')}</div></div>
         <div class="fs-sec"><div class="fs-label">أخرى</div>

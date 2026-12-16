@@ -609,7 +609,51 @@
     // ==================================================================
     //  «قصة جديدة» للتاجر (d1v2 add)
     // ==================================================================
-    const AS = { image: '', productId: '', qty: 7, ready: '', showInTimeline: true, duration: 24, text: '', recent: [] };
+    const AS = { image: '', video: '', productId: '', qty: 7, ready: '', showInTimeline: true, duration: 24, text: '', recent: [] };
+    // زر الكاميرا في الشريط السفلي: للتاجر يفتح كاميرا الجهاز مباشرة، ولغيره يذهب إلى «حسابي» كما كان
+    function navCameraTap() {
+      if (!currentAccount) { openLiveCamera(); return; }
+      const inp = $('nav-camera-input');
+      if (!inp) { openLiveCamera(); return; }
+      inp.value = '';
+      inp.click();
+    }
+    function readFileAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onerror = () => rej(new Error('read')); r.onload = () => res(String(r.result)); r.readAsDataURL(file); }); }
+    function videoPoster(src) {
+      return new Promise((resolve) => {
+        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+        let done = false;
+        const finish = (val) => { if (done) return; done = true; resolve(val); };
+        const grab = () => {
+          try {
+            const k = Math.min(1, 720 / Math.max(v.videoWidth || 1, v.videoHeight || 1));
+            const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((v.videoWidth || 1) * k)); c.height = Math.max(1, Math.round((v.videoHeight || 1) * k));
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); finish(c.toDataURL('image/jpeg', 0.76));
+          } catch (e) { finish(''); }
+        };
+        v.onloadeddata = () => { if (v.currentTime < 0.05 && v.duration > 0.2) { try { v.currentTime = 0.1; return; } catch (e) {} } grab(); };
+        v.onseeked = grab;
+        v.onerror = () => finish('');
+        setTimeout(() => finish(''), 6000);
+        v.src = src;
+      });
+    }
+    async function navCameraCaptured(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || !currentAccount) return;
+      const isImg = file.type.startsWith('image/'), isVid = file.type.startsWith('video/');
+      if (!isImg && !isVid) { showToast('اختر صورة أو فيديو', 'err'); return; }
+      if (isVid && file.size > 15 * 1024 * 1024) { showToast('الفيديو كبير جداً — صوّر مقطعاً أقصر', 'err'); return; }
+      let image = '', video = '';
+      try {
+        if (isImg) image = await fileToDataUrl(file, 900, 0.8);
+        else { video = await readFileAsDataUrl(file); image = await videoPoster(video); }
+      } catch (er) { showToast('تعذّرت قراءة الملف', 'err'); return; }
+      openLiveCamera();
+      AS.image = image; AS.video = video;
+      renderAddStory();
+    }
     function openLiveCamera() {
       if (typeof SV !== 'undefined' && SV.open) closeStoryViewer();
       if (!currentAccount) {
@@ -620,7 +664,7 @@
       ensureAccountStoreFields(currentAccount);
       const prods = sortedProducts(currentAccount);
       const d = new Date(Date.now() + 30 * MIN); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15 % 60);
-      Object.assign(AS, { image: '', productId: prods[0]?.id || '', qty: 7, ready: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, showInTimeline: true, duration: 24, text: '' });
+      Object.assign(AS, { image: '', productId: prods[0]?.id || '', qty: 7, ready: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, showInTimeline: true, duration: 24, text: '', video: '' });
       AS.image = prods[0]?.image || '';
       renderAddStory();
       openModal('live-camera-modal', '#as-camera');
@@ -640,7 +684,7 @@
       const fam = getFam(a.familyId) || { name: a.storeName, category: a.category, avatar: a.avatar, id: a.familyId };
       const prods = sortedProducts(a);
       const p = asProduct();
-      const recent = [...new Set([...(a.stories || []).map((s) => s.media), ...prods.map((x) => x.image)].filter((x) => x && !String(x).startsWith('data:image/svg')))].slice(0, 6);
+      const recent = [...new Set([...(a.stories || []).map((s) => s.media), ...prods.map((x) => x.image)].filter((x) => x && !String(x).startsWith('data:image/svg') && !String(x).startsWith('data:video')))].slice(0, 6);
       const ready = asReadyTs();
       const unit = (p && liveGroups(p)[0]?.name === 'حجم الوجبة') ? 'أنفار' : 'قطع';
       $('as-body').innerHTML = `
@@ -650,7 +694,7 @@
         </div>
         <div class="as-row1">
           <div class="as-preview">
-            ${AS.image ? `<img src="${esc(AS.image)}" alt="معاينة القصة">` : `<div class="as-preview-ph">${IC('camera', 30, 1.6)}</div>`}
+            ${AS.video ? `<video class="as-preview-video" src="${esc(AS.video)}" ${AS.image ? `poster="${esc(AS.image)}"` : ''} controls playsinline muted loop autoplay preload="metadata"></video>` : AS.image ? `<img src="${esc(AS.image)}" alt="معاينة القصة">` : `<div class="as-preview-ph">${IC('camera', 30, 1.6)}</div>`}
             <i></i><span class="as-prev-tag">معاينة</span>
             <span class="as-prev-txt">${esc(AS.text || 'نص القصة')}<small>${p ? `${money(fromPrice(p))}${AS.qty ? ' · باقي ' + AS.qty : ''}` : ''}</small></span>
           </div>
@@ -684,14 +728,15 @@
     async function asPickFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+      AS.video = '';
       if (!file.type.startsWith('image/')) { showToast('اختر ملف صورة صالح', 'err'); return; }
       try { AS.image = await fileToDataUrl(file, 900, 0.8); renderAddStory(); } catch (er) { showToast('تعذّر قراءة الصورة', 'err'); }
     }
     function asSetImage(i) {
       const a = currentAccount; if (!a) return;
       const prods = sortedProducts(a);
-      const recent = [...new Set([...(a.stories || []).map((s) => s.media), ...prods.map((x) => x.image)].filter((x) => x && !String(x).startsWith('data:image/svg')))].slice(0, 6);
-      AS.image = recent[i] || AS.image; renderAddStory();
+      const recent = [...new Set([...(a.stories || []).map((s) => s.media), ...prods.map((x) => x.image)].filter((x) => x && !String(x).startsWith('data:image/svg') && !String(x).startsWith('data:video')))].slice(0, 6);
+      AS.image = recent[i] || AS.image; AS.video = ''; renderAddStory();
     }
     function asPickProduct(pid) { AS.productId = pid; const p = asProduct(); if (p && !AS.image) AS.image = p.image || ''; renderAddStory(); }
     function asQty(d) { AS.qty = clamp((AS.qty || 0) + d, 0, 999); renderAddStory(); }
@@ -711,6 +756,7 @@
           bg: media ? null : BG_PRESETS[0], caption: p ? `${p.name} · ${money(fromPrice(p))}` : (AS.text.trim() || 'جديد من متجرنا ✨'),
           text: AS.text.trim(), textColor: '#FFFFFF', textBg: 'saffron', textY: 22, stickers: [],
           productId: p ? p.id : '', tag: null, views: 0, reacts: {},
+          video: AS.video || '',
           qtyTotal: p && AS.qty > 0 ? AS.qty : null, qtyLeft: p && AS.qty > 0 ? AS.qty : null, qtyUnit: p && liveGroups(p)[0]?.name === 'حجم الوجبة' ? 'أنفار' : '',
           readyAt: ready > now + 5 * MIN ? ready : null, showInTimeline: AS.showInTimeline, status: asDraft ? 'draft' : 'published',
           expiresAt: now + AS.duration * 60 * MIN, durationH: AS.duration
