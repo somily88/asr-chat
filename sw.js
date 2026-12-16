@@ -3,8 +3,8 @@
    - ملفات التطبيق الثابتة (الأيقونات، المانيفست، الصوت): الذاكرة أولاً.
    - طلبات Supabase (REST/Auth/Realtime/Storage/Functions) وأي نطاق آخر: لا تُخزّن إطلاقاً،
      إلا ملف supabase-js المثبّت الإصدار من jsDelivr (يُخزّن ليعمل التطبيق بلا اتصال).
-   - الإصدار 29f2dbe238 يتغيّر مع كل بناء فيه تغيير، فتُحذف الذاكرات القديمة. */
-const SW_VERSION = '29f2dbe238';
+   - الإصدار 5e6c7ff2d5 يتغيّر مع كل بناء فيه تغيير، فتُحذف الذاكرات القديمة. */
+const SW_VERSION = '5e6c7ff2d5';
 const CACHE = 'asr-shell-' + SW_VERSION;
 const CDN_CACHE = 'asr-cdn-' + SW_VERSION;
 const SHELL = [
@@ -16,13 +16,10 @@ const SHELL = [
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './images/splash-bowl.png',
-  './images/splash-sticks.png',
-  './images/splash-bubble.png',
-  './images/splash-steam.png',
   './sounds/notify.mp3',
   './fonts/cairo.woff2',
-  './fonts/changa.woff2'
+  './fonts/changa.woff2',
+  './fonts/baloo-bhaijaan2-subset.woff2'
 ];
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 const CDN_OK = [SUPABASE_JS, 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'];

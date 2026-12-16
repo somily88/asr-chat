@@ -16,13 +16,10 @@ const SHELL = [
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './images/splash-bowl.png',
-  './images/splash-sticks.png',
-  './images/splash-bubble.png',
-  './images/splash-steam.png',
   './sounds/notify.mp3',
   './fonts/cairo.woff2',
-  './fonts/changa.woff2'
+  './fonts/changa.woff2',
+  './fonts/baloo-bhaijaan2-subset.woff2'
 ];
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 const CDN_OK = [SUPABASE_JS, 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'];
