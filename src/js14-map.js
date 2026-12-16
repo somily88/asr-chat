@@ -53,7 +53,7 @@
       else { L.tileLayer(LEAF.osm, { maxZoom: 19, attribution: osmA, className: 'lf-soft' }).addTo(map); }
       MAPX.map = map; MAPX.on = true;
       vp.classList.add('lf-on');
-      MAPX.me = L.marker([HOME_LAT, HOME_LNG], { icon: L.divIcon({ className: 'lf-me-wrap', html: '<span class="lf-me" aria-label="موقعك"><i></i></span>', iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map);
+      MAPX.me = L.marker(userLatLng(), { icon: L.divIcon({ className: 'lf-me-wrap', html: '<span class="lf-me" aria-label="موقعك"><i></i></span>', iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(map);
       map.on('click', () => { if (MAPX.sel) closeMapCard(); });
       map.on('zoomend', () => renderLeafletPins(true));
       map.on('movestart', hideSuggest);
@@ -205,7 +205,7 @@
     };
     pinTap = function (id) { focusFamilyCard(id); };
     resetMapCamera = function () {
-      if (MAPX.on) { MAPX.map.flyTo([HOME_LAT, HOME_LNG], 13.5, { duration: 0.6 }); return; }
+      if (MAPX.on) { MAPX.map.flyTo(userLatLng(), 13.5, { duration: 0.6 }); return; }
       _canvasReset();
     };
     zoomMapBy = function (d) { if (MAPX.on) { MAPX.map.setZoom(MAPX.map.getZoom() + (d > 0 ? 1 : -1)); return; } _canvasZoom(d); };

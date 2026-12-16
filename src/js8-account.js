@@ -127,7 +127,7 @@
       document.querySelectorAll('.nav-tab').forEach((btn) => { const on = btn.dataset.tab === tab; btn.classList.toggle('active', on); if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current'); });
       $('notif-btn').classList.toggle('active', tab === 'notifications');
       updateFilterUI();
-      if (tab === 'map') { requestAnimationFrame(() => { window.resizeMapCanvas && window.resizeMapCanvas(); drawCityMap(); syncMapPinsAndCards(); }); }
+      if (tab === 'map') { requestAnimationFrame(() => { window.resizeMapCanvas && window.resizeMapCanvas(); drawCityMap(); syncMapPinsAndCards(); if (typeof MAPX !== 'undefined' && MAPX.on && typeof userLatLng === 'function') MAPX.map.setView(userLatLng(), MAPX.map.getZoom()); }); }
       else if (tab === 'home') renderHomePanel();
       else if (tab === 'profile') renderProfileView();
       else if (tab === 'messages') renderMessagesView();

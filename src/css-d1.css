@@ -691,3 +691,16 @@
       .splash, .oc-logo, .oc-word, .oc-logo path, .oc-logo g { animation: none; }
       .oc-logo path, .oc-logo g, .oc-word { opacity: 1; transform: none; }
     }
+
+    /* ==================== السلة في مكان «حجز مسبق» + الكاميرا مكان السلة ==================== */
+    .d1-seg.d1-seg-cart { color: var(--navy); }
+    .d1-seg.d1-seg-cart:active { background: #fff; }
+    .d1-seg-cart .d1-seg-n { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; padding: 0 5px; }
+    .loc-sheet { position: fixed; inset: 0; z-index: 1200; background: rgba(13,37,81,.38); display: flex; align-items: flex-end; justify-content: center; }
+    .loc-sheet[hidden] { display: none; }
+    .loc-card { width: 100%; max-width: 480px; background: #fff; border-radius: 24px 24px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); text-align: center; color: var(--navy); box-shadow: 0 -8px 30px rgba(13,37,81,.18); }
+    .loc-ic { width: 58px; height: 58px; border-radius: 18px; background: #FFF3E6; color: #FF8A1F; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .loc-card h3 { margin: 0 0 8px; font-size: 20px; }
+    .loc-card p { margin: 0 0 18px; font-size: 14px; line-height: 1.7; color: #4a5878; }
+    .loc-actions { display: flex; gap: 10px; }
+    .loc-actions .d1-btn { flex: 1; }

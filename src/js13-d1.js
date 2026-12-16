@@ -298,10 +298,10 @@
     function renderHomePanel() {
       const panel = $('home-panel');
       if (!panel) return;
-      if (!['near', 'favs', 'pre', 'orders'].includes(S.homeSeg)) S.homeSeg = 'near';
+      if (!['near', 'favs', 'orders'].includes(S.homeSeg)) S.homeSeg = 'near'; // «حجز مسبق» لم يعد له زر
       updateHeaderD1();
       const favNew = S.follows.map(getFam).filter((f) => f && liveStories(f).length && !allSeen(f)).length;
-      [['near', 'seg-near', 'قريبة منك', 0], ['favs', 'seg-favs', 'أتابعهم', favNew], ['pre', 'seg-pre', 'حجز مسبق', 0]].forEach(([k, id, label, n]) => {
+      [['near', 'seg-near', 'قريبة منك', 0], ['favs', 'seg-favs', 'أتابعهم', favNew]].forEach(([k, id, label, n]) => {
         const b = $(id); if (!b) return;
         b.classList.toggle('active', S.homeSeg === k); b.setAttribute('aria-selected', S.homeSeg === k);
         b.innerHTML = `${label}${n ? `<span class="d1-seg-n">${n}</span>` : ''}`;
@@ -850,4 +850,4 @@
     function storyAlive(s) { if (!s) return false; if (s.expiresAt) return s.expiresAt > Date.now(); return !s.ts || Date.now() - s.ts < STORY_TTL; }
 
     // تهيئة
-    if (!['near', 'favs', 'pre', 'orders'].includes(S.homeSeg)) S.homeSeg = 'near';
+    if (!['near', 'favs', 'orders'].includes(S.homeSeg)) S.homeSeg = 'near'; // «حجز مسبق» لم يعد له زر

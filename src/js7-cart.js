@@ -155,7 +155,7 @@
     function updateCartUI() {
       const count = S.cart.reduce((s, i) => s + i.qty, 0);
       const topBadge = $('top-cart-badge');
-      topBadge.textContent = count; topBadge.style.display = count > 0 ? 'flex' : 'none';
+      if (topBadge) { topBadge.textContent = count; topBadge.style.display = count > 0 ? 'flex' : 'none'; }
       $('notif-cart-count').textContent = count;
       updateNavBadge();
       if ($('cart-modal').classList.contains('open')) renderCart();

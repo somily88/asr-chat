@@ -69,6 +69,6 @@
     }
 
     function locLineTap() {
-      if (document.body.dataset.tab === 'map') resetMapCamera();
-      else showToast(`نعرض الأسر القريبة من ${$('loc-label').textContent} ضمن ${searchRadiusKm} كم`);
+      if (document.body.dataset.tab === 'map') { resetMapCamera(); return; }
+      openLocationSheet();
     }

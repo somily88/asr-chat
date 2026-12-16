@@ -95,3 +95,169 @@
       persistAccount(); syncRegisteredFamilyToMap(); refreshAllViews();
       showToast(`خيارات المناسبة ${!eff ? 'مفعّلة' : 'معطّلة'} لـ «${p.name}»`);
     }
+
+    // ==================================================================
+    //  الموقع الفعلي للمستخدم (GPS + عكس الترميز بالعربية عبر Nominatim)
+    // ==================================================================
+    const KEY_LOC = 'osar_user_loc_v1';
+    const KEY_LOC_ASKED = 'osar_loc_prompt_v1';
+    const KEY_GEO_CACHE = 'osar_geocode_cache_v1';
+    const USER_LOC = { lat: HOME_LAT, lng: HOME_LNG, label: 'النرجس', city: 'الرياض', source: 'default', acc: null, ts: 0 };
+    function userLatLng() { return [USER_LOC.lat, USER_LOC.lng]; }
+    function haversineKm(a, b, c, d) {
+      const R = 6371, r = Math.PI / 180;
+      const dLat = (c - a) * r, dLng = (d - b) * r;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+    function recomputeDistances() {
+      familiesData.forEach((f) => {
+        try {
+          const [la, ln] = famLatLng(f);
+          if (Number.isFinite(la) && Number.isFinite(ln)) f.distanceKm = Math.round(haversineKm(USER_LOC.lat, USER_LOC.lng, la, ln) * 10) / 10;
+        } catch (e) { /* أسرة بلا إحداثيات */ }
+      });
+    }
+    function renderLocLabel() {
+      const ll = $('loc-label');
+      if (ll) { ll.dataset.full = USER_LOC.label; ll.textContent = USER_LOC.label; }
+      const lr = $('loc-radius'); if (lr) lr.textContent = `${searchRadiusKm} كم`;
+    }
+    const _refreshAllViewsLoc = refreshAllViews;
+    refreshAllViews = function () { recomputeDistances(); _refreshAllViewsLoc(); renderLocLabel(); };
+    function applyUserLocation(refresh = true) {
+      recomputeDistances();
+      renderLocLabel();
+      if (MAPX && MAPX.me) MAPX.me.setLatLng(userLatLng());
+      if (refresh) {
+        refreshAllViews();
+        if (MAPX && MAPX.on && document.body.dataset.tab === 'map') MAPX.map.setView(userLatLng(), MAPX.map.getZoom());
+      }
+    }
+    function saveUserLocation() {
+      lsSet(KEY_LOC, { lat: USER_LOC.lat, lng: USER_LOC.lng, label: USER_LOC.label, city: USER_LOC.city, source: USER_LOC.source, acc: USER_LOC.acc, ts: USER_LOC.ts });
+    }
+    function loadSavedLocation() {
+      const s = lsGet(KEY_LOC, null);
+      if (s && Number.isFinite(+s.lat) && Number.isFinite(+s.lng)) {
+        Object.assign(USER_LOC, { lat: +s.lat, lng: +s.lng, label: s.label || 'موقعي', city: s.city || '', source: s.source || 'gps', acc: s.acc ?? null, ts: s.ts || 0 });
+      }
+    }
+    // عكس الترميز: اسم الحي والمدينة بالعربية، مع تخزين مؤقت (خانة ~100 م)
+    async function reverseGeocodeAr(lat, lng) {
+      const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+      const cache = lsGet(KEY_GEO_CACHE, {}) || {};
+      if (cache[key]) return cache[key];
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&accept-language=ar&zoom=16&addressdetails=1`;
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: ctl.signal });
+        if (!res.ok) return null;
+        const j = await res.json();
+        const a = j.address || {};
+        let hood = a.neighbourhood || a.quarter || a.suburb || a.city_district || a.district || a.residential || a.village || '';
+        const city = a.city || a.town || a.municipality || a.state || '';
+        hood = String(hood).replace(/^حي\s+/, '').trim();
+        const out = { label: hood || city || 'موقعي', city: String(city).replace(/^منطقة\s+/, '') };
+        cache[key] = out;
+        const keys = Object.keys(cache); if (keys.length > 40) delete cache[keys[0]];
+        lsSet(KEY_GEO_CACHE, cache);
+        return out;
+      } catch (e) { return null; }
+      finally { clearTimeout(t); }
+    }
+    let locBusy = false;
+    function locateMe({ silent = false } = {}) {
+      if (locBusy) return Promise.resolve(false);
+      if (!navigator.geolocation) {
+        setLocSheetState('unsupported');
+        if (!silent) showToast('متصفحك لا يدعم تحديد الموقع — نعرض الموقع الافتراضي', 'err');
+        return Promise.resolve(false);
+      }
+      locBusy = true;
+      setLocSheetState('locating');
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          Object.assign(USER_LOC, { lat: latitude, lng: longitude, acc: accuracy ?? null, source: 'gps', ts: Date.now() });
+          if (!USER_LOC.label || USER_LOC.source !== 'gps') USER_LOC.label = 'موقعي';
+          const g = await reverseGeocodeAr(latitude, longitude);
+          if (g) { USER_LOC.label = g.label; USER_LOC.city = g.city; }
+          else if (USER_LOC.label === 'النرجس') USER_LOC.label = 'موقعي';
+          saveUserLocation();
+          applyUserLocation();
+          locBusy = false;
+          setLocSheetState('ok');
+          if (!silent) showToast(`تم تحديد موقعك: ${USER_LOC.label}${USER_LOC.city && USER_LOC.city !== USER_LOC.label ? '، ' + USER_LOC.city : ''}`);
+          resolve(true);
+        }, (err) => {
+          locBusy = false;
+          const denied = err && err.code === 1;
+          setLocSheetState(denied ? 'denied' : 'failed');
+          if (!silent || denied) showToast(denied ? 'لم تسمح بالوصول للموقع — نعرض الموقع الافتراضي، ويمكنك المحاولة من «حدد موقعي»' : 'تعذّر تحديد موقعك الآن — نعرض الموقع الحالي، حاول مرة أخرى', 'err');
+          resolve(false);
+        }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+      });
+    }
+
+    // ---------- نافذة الموقع ----------
+    let locSheetState = '';
+    function ensureLocationSheet() {
+      if ($('loc-sheet')) return;
+      const el = document.createElement('div');
+      el.id = 'loc-sheet'; el.className = 'loc-sheet'; el.hidden = true;
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'loc-sheet-title');
+      el.innerHTML = `<div class="loc-card">
+        <div class="loc-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <h3 id="loc-sheet-title">موقعك</h3>
+        <p id="loc-sheet-text"></p>
+        <div class="loc-actions"><button id="loc-detect-btn" class="d1-btn navy" onclick="locateFromSheet()">حدد موقعي</button><button id="loc-later-btn" class="d1-btn light" onclick="closeLocationSheet()">لاحقاً</button></div>
+      </div>`;
+      el.addEventListener('click', (e) => { if (e.target === el) closeLocationSheet(); });
+      document.body.appendChild(el);
+    }
+    function setLocSheetState(st) {
+      locSheetState = st;
+      const txt = $('loc-sheet-text'), btn = $('loc-detect-btn'), later = $('loc-later-btn');
+      if (!txt) return;
+      const here = `${USER_LOC.label}${USER_LOC.city && USER_LOC.city !== USER_LOC.label ? '، ' + USER_LOC.city : ''}`;
+      const src = USER_LOC.source === 'gps' ? 'موقعك الفعلي' : 'الموقع الافتراضي';
+      const msgs = {
+        ask: 'اسمح لأسر شات بمعرفة موقعك لنعرض لك الأسر وقصصها القريبة منك والمسافات الحقيقية. يُستخدم موقعك على جهازك فقط.',
+        locating: 'جارٍ تحديد موقعك…',
+        ok: `موقعك الآن: ${here} (${src}).`,
+        denied: `لم يتم السماح بالوصول إلى الموقع، لذلك نعرض ${here} (${src}). يمكنك السماح من إعدادات المتصفح ثم الضغط على «حدد موقعي».`,
+        failed: `تعذّر تحديد موقعك الآن، لذلك نعرض ${here} (${src}). حاول مرة أخرى.`,
+        unsupported: `متصفحك لا يدعم تحديد الموقع، لذلك نعرض ${here} (${src}).`,
+        info: `موقعك الحالي: ${here} (${src}). اضغط «حدد موقعي» لتحديثه من جهازك.`
+      };
+      txt.textContent = msgs[st] || msgs.info;
+      btn.disabled = st === 'locating';
+      btn.textContent = st === 'locating' ? 'جارٍ التحديد…' : (st === 'ok' ? 'تحديث موقعي' : 'حدد موقعي');
+      later.textContent = (st === 'ok' || st === 'info') ? 'تم' : 'لاحقاً';
+    }
+    function openLocationSheet(st) {
+      ensureLocationSheet();
+      setLocSheetState(st || (USER_LOC.source === 'gps' ? 'info' : 'ask'));
+      $('loc-sheet').hidden = false;
+    }
+    function closeLocationSheet() { const el = $('loc-sheet'); if (el) el.hidden = true; lsSet(KEY_LOC_ASKED, true); }
+    async function locateFromSheet() {
+      lsSet(KEY_LOC_ASKED, true);
+      await locateMe();
+    }
+    function initUserLocation() {
+      loadSavedLocation();
+      applyUserLocation(false);
+      const asked = lsGet(KEY_LOC_ASKED, false);
+      if (USER_LOC.source === 'gps') {
+        // حدّث الموقع المحفوظ بصمت إذا كان الإذن ممنوحاً مسبقاً
+        if (navigator.permissions && navigator.permissions.query) {
+          navigator.permissions.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') locateMe({ silent: true }); }).catch(() => {});
+        }
+      } else if (!asked && !navigator.webdriver) {
+        setTimeout(() => { if (!lsGet(KEY_LOC_ASKED, false)) openLocationSheet('ask'); }, 3200);
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(initUserLocation, 0));
+    else setTimeout(initUserLocation, 0);
