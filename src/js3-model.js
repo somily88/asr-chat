@@ -76,11 +76,13 @@
     function setCategoryFilter(cat) {
       activeCategory = cat;
       document.querySelectorAll('.filter-chip[data-cat]').forEach((btn) => btn.classList.toggle('active', btn.dataset.cat === cat));
+      document.querySelectorAll('.filter-chip[data-cat]').forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.cat === cat));
       refreshFamilyViews();
     }
     function setSearchRadius(km) {
       searchRadiusKm = km;
       document.querySelectorAll('.radius-chip').forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.km) === km));
+      document.querySelectorAll('.radius-chip').forEach((btn) => btn.setAttribute('aria-pressed', Number(btn.dataset.km) === km));
       drawCityMap();
       refreshFamilyViews();
       if (!$('filters-modal').classList.contains('open')) showToast(`عرض الأسر ضمن نطاق ${km} كم`);

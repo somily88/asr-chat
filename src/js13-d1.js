@@ -276,12 +276,11 @@
     function updateHeaderD1() {
       const h = new Date().getHours();
       const nm = (currentAccount ? (currentAccount.ownerName || '') : '') || (S.customer.name || '').trim().split(/\s+/)[0] || '';
-      const hello = `${h < 12 ? 'صباح الخير' : 'مساء الخير'}${nm ? ' يا ' + nm : ''} 👋`;
-      const t = $('d1-hello-text'); if (t) t.textContent = hello;
+      const t = $('d1-hello-text'); if (t) t.textContent = 'هلا والله، يا هلا فيك في أسر شات';
       const tab = document.body.dataset.tab || 'home';
       const titles = { home: 'وش يطلع اليوم؟', map: 'الأسر حولك', messages: 'الرسائل', profile: 'حسابي', notifications: 'الإشعارات' };
       const ti = $('d1-title'); if (ti) ti.textContent = titles[tab] || titles.home;
-      const ll = $('loc-label'); if (ll) ll.textContent = String(ll.dataset.full || ll.textContent).replace(/^حي\s+/, '').replace(/[،,].*$/, '');
+      const ll = $('loc-label'); if (ll && typeof renderLocLabel === 'function') renderLocLabel();
       const lr = $('loc-radius'); if (lr) lr.textContent = `${searchRadiusKm} كم`;
     }
     function setHomeSeg(seg) {

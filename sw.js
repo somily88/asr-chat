@@ -3,8 +3,8 @@
    - ملفات التطبيق الثابتة (الأيقونات، المانيفست، الصوت): الذاكرة أولاً.
    - طلبات Supabase (REST/Auth/Realtime/Storage/Functions) وأي نطاق آخر: لا تُخزّن إطلاقاً،
      إلا ملف supabase-js المثبّت الإصدار من jsDelivr (يُخزّن ليعمل التطبيق بلا اتصال).
-   - الإصدار 83155e8a6d يتغيّر مع كل بناء فيه تغيير، فتُحذف الذاكرات القديمة. */
-const SW_VERSION = '83155e8a6d';
+   - الإصدار a669f27018 يتغيّر مع كل بناء فيه تغيير، فتُحذف الذاكرات القديمة. */
+const SW_VERSION = 'a669f27018';
 const CACHE = 'asr-shell-' + SW_VERSION;
 const CDN_CACHE = 'asr-cdn-' + SW_VERSION;
 const SHELL = [

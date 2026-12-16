@@ -155,7 +155,8 @@
     function updateCartUI() {
       const count = S.cart.reduce((s, i) => s + i.qty, 0);
       const topBadge = $('top-cart-badge');
-      if (topBadge) { topBadge.textContent = count; topBadge.style.display = count > 0 ? 'flex' : 'none'; }
+      if (topBadge) { topBadge.textContent = count; topBadge.style.display = count > 0 ? 'flex' : 'none'; topBadge.hidden = count === 0; }
+      const cartBtn = $('hdr-cart-btn'); if (cartBtn) cartBtn.setAttribute('aria-label', count > 0 ? `السلة (${count})` : 'السلة');
       $('notif-cart-count').textContent = count;
       updateNavBadge();
       if ($('cart-modal').classList.contains('open')) renderCart();

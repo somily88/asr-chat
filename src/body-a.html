@@ -16,11 +16,15 @@ setTimeout(end,2500);setTimeout(function(){if(s.parentNode)s.parentNode.removeCh
     <header class="top-header d1-head">
       <div class="d1-greet-row">
         <div class="d1-greet">
-          <div class="d1-hello"><span class="brand-logo" aria-label="أسر شات"><span class="brand-dot" aria-hidden="true"></span><span class="brand-name">أسر شات</span></span><span class="d1-sep" aria-hidden="true">·</span><span id="d1-hello-text">مساء الخير 👋</span></div>
+          <div class="d1-hello"><span id="d1-hello-text">هلا والله، يا هلا فيك في أسر شات</span></div>
           <h1 id="d1-title" class="d1-title">وش يطلع اليوم؟</h1>
         </div>
         <div class="header-actions">
           <button id="toggle-cards-btn" onclick="toggleFloatingCards()" class="pill-toggle-btn">إخفاء البطاقات</button>
+          <button id="hdr-cart-btn" class="hdr-bell hdr-cart d1-iconbtn" onclick="openCartModal()" aria-label="السلة" title="السلة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span id="top-cart-badge" class="hdr-cart-badge" hidden>0</span>
+          </button>
           <button id="notif-btn" class="hdr-bell d1-iconbtn" onclick="openNotifications()" aria-label="الإشعارات" title="الإشعارات">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span id="notif-badge" class="hdr-bell-badge" hidden>0</span>
@@ -28,21 +32,40 @@ setTimeout(end,2500);setTimeout(function(){if(s.parentNode)s.parentNode.removeCh
         </div>
       </div>
 
+      <div id="d1-stories-block" class="d1-stories-block">
+        <div class="d1-sec-head">
+          <div class="d1-sec-title"><h2 class="h">قصص الأسر</h2><span id="d1-new-count" class="d1-chip-new" hidden></span></div>
+          <button class="d1-link" onclick="openTimelinePage()">آخر 24 ساعة ‹</button>
+        </div>
+        <div id="stories-rail" class="stories-rail d1-rail" role="list" aria-label="قصص الأسر"></div>
+      </div>
+
       <div class="search-row">
         <button class="loc-line d1-loc" id="loc-line" onclick="locLineTap()" aria-label="موقعك ونطاق البحث">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8A1F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span id="loc-label">النرجس</span><span class="d1-loc-r"> · <span id="loc-radius">5 كم</span></span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="d1-loc-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span class="d1-loc-txt"><small class="d1-loc-cap">موقعك الحالي</small><span class="d1-loc-name"><span id="loc-label">النرجس</span><span class="d1-loc-r"> · <span id="loc-radius">5 كم</span></span></span></span>
+          <svg class="d1-loc-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="search-box" role="search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" aria-label="بحث عن أكلة أو أسرة" oninput="handleSearch(this.value)" onfocus="renderSuggest()" onkeydown="if(event.key==='Enter'){event.preventDefault();searchSubmit();}" placeholder="ابحث عن أكلة…" />
+          <input id="search-input" type="search" autocomplete="off" enterkeyhint="search" aria-label="بحث عن أكلة أو أسرة" oninput="handleSearch(this.value)" onfocus="renderSuggest()" onkeydown="if(event.key==='Enter'){event.preventDefault();searchSubmit();}" placeholder="ابحث عن أكلة" />
           <button id="search-clear" class="search-clear" hidden onclick="clearSearch()" aria-label="مسح البحث">✕</button>
         </div>
         <button id="filter-btn" onclick="openFilters()" class="filter-btn" title="تصفية" aria-label="تصفية النتائج">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           <span id="filter-count" class="filter-count" hidden>0</span>
         </button>
+        <div class="home-radius" role="group" aria-label="نطاق البحث">
+          <button type="button" class="radius-chip hr-chip" data-km="3" aria-pressed="false" onclick="setSearchRadius(3)">٣ كم</button>
+          <button type="button" class="radius-chip hr-chip active" data-km="5" aria-pressed="true" onclick="setSearchRadius(5)">٥ كم</button>
+          <button type="button" class="radius-chip hr-chip" data-km="10" aria-pressed="false" onclick="setSearchRadius(10)">١٠ كم</button>
+        </div>
+        <div class="home-cats" role="group" aria-label="الفئة">
+          <button type="button" class="filter-chip hc-chip active" data-cat="all" aria-pressed="true" onclick="setCategoryFilter('all')">الكل</button>
+          <button type="button" class="filter-chip hc-chip" data-cat="food" aria-pressed="false" onclick="setCategoryFilter('food')">أكلات</button>
+          <button type="button" class="filter-chip hc-chip" data-cat="sweets" aria-pressed="false" onclick="setCategoryFilter('sweets')">حلويات</button>
+          <button type="button" class="filter-chip hc-chip" data-cat="crafts" aria-pressed="false" onclick="setCategoryFilter('crafts')">حرف</button>
+        </div>
         <div id="search-suggest" class="search-suggest" hidden role="listbox" aria-label="نتائج البحث"></div>
       </div>
       <div id="map-chips-row" class="map-chips-row"></div>
@@ -69,14 +92,6 @@ setTimeout(end,2500);setTimeout(function(){if(s.parentNode)s.parentNode.removeCh
       <div class="d1-segs" role="tablist" aria-label="أقسام اليوم">
         <button class="d1-seg active" role="tab" id="seg-near" onclick="setHomeSeg('near')">قريبة منك</button>
         <button class="d1-seg" role="tab" id="seg-favs" onclick="setHomeSeg('favs')">أتابعهم</button>
-        <button class="d1-seg d1-seg-cart" id="seg-cart" onclick="openCartModal()" aria-label="السلة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>السلة</span><span id="top-cart-badge" class="d1-seg-n" style="display:none">0</span></button>
-      </div>
-      <div id="d1-stories-block" class="d1-stories-block">
-        <div class="d1-sec-head">
-          <div class="d1-sec-title"><h2 class="h">قصص الأسر</h2><span id="d1-new-count" class="d1-chip-new" hidden></span></div>
-          <button class="d1-link" onclick="openTimelinePage()">آخر 24 ساعة ‹</button>
-        </div>
-        <div id="stories-rail" class="stories-rail d1-rail" role="list" aria-label="قصص الأسر"></div>
       </div>
       <div id="home-panel" class="d1-panel"></div>
     </section>

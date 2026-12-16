@@ -120,7 +120,14 @@
     }
     function renderLocLabel() {
       const ll = $('loc-label');
-      if (ll) { ll.dataset.full = USER_LOC.label; ll.textContent = USER_LOC.label; }
+      if (ll) {
+        ll.dataset.full = USER_LOC.label;
+        let lab = String(USER_LOC.label || 'موقعي');
+        const city = String(USER_LOC.city || '').trim();
+        if (document.body.dataset.tab !== 'map' && !/^(حي|موقعي)/.test(lab) && !lab.includes('،')) lab = 'حي ' + lab;
+        if (document.body.dataset.tab !== 'map' && city && city !== USER_LOC.label && !lab.includes(city)) lab += '، ' + city;
+        ll.textContent = lab;
+      }
       const lr = $('loc-radius'); if (lr) lr.textContent = `${searchRadiusKm} كم`;
     }
     const _refreshAllViewsLoc = refreshAllViews;
